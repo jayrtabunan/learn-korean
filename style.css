@@ -785,3 +785,60 @@ nav button[aria-current=page]{box-shadow:inset 0 -3px 0 #f5b301}
  header.top nav button{flex:none!important;white-space:nowrap}
  header.top nav.atend{-webkit-mask-image:none;mask-image:none!important}
 }
+
+/* ===== sign-in effects + loading screen ===== */
+#accL .alw{position:relative;z-index:1}
+.lfx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.lfx .lb,#kLoad .lb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.lfx .b1{width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,#38bdf8,transparent 65%);animation:lbA 22s ease-in-out infinite alternate}
+.lfx .b2{width:40vmax;height:40vmax;right:-10vmax;top:18vh;background:radial-gradient(circle,#818cf8,transparent 65%);animation:lbB 26s ease-in-out infinite alternate}
+.lfx .b3{width:36vmax;height:36vmax;left:25vw;bottom:-18vmax;background:radial-gradient(circle,#2dd4bf,transparent 65%);animation:lbC 30s ease-in-out infinite alternate}
+html[data-theme=dark] .lfx .lb{opacity:.38}
+@keyframes lbA{to{transform:translate(14vw,12vh) scale(1.15)}}
+@keyframes lbB{to{transform:translate(-16vw,10vh) scale(.9)}}
+@keyframes lbC{to{transform:translate(12vw,-14vh) scale(1.2)}}
+.lfx .lg{position:absolute;bottom:-60px;font-weight:700;color:#2563eb;opacity:0;animation:lgUp linear infinite;text-shadow:0 0 18px rgba(56,189,248,.45)}
+html[data-theme=dark] .lfx .lg{color:#7dd3fc}
+@keyframes lgUp{0%{transform:translateY(0) rotate(-8deg);opacity:0}10%{opacity:.22}85%{opacity:.18}100%{transform:translateY(-115vh) rotate(10deg);opacity:0}}
+#accL .alc,#accL .acl{animation:cardIn .7s cubic-bezier(.2,.8,.2,1) both}
+#accL .acl{animation-delay:.12s}
+#accL .acl .alx>*{animation:cardIn .6s cubic-bezier(.2,.8,.2,1) both}
+#accL .acl .alx>*:nth-child(1){animation-delay:.2s}#accL .acl .alx>*:nth-child(2){animation-delay:.28s}#accL .acl .alx>*:nth-child(3){animation-delay:.36s}#accL .acl .alx>*:nth-child(4){animation-delay:.44s}#accL .acl .alx>*:nth-child(5){animation-delay:.52s}#accL .acl .alx>*:nth-child(6){animation-delay:.6s}#accL .acl .alx>*:nth-child(n+7){animation-delay:.68s}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#accL .aclg{animation:logoFloat 5s ease-in-out infinite;filter:drop-shadow(0 8px 18px rgba(37,99,235,.35))}
+@keyframes logoFloat{50%{transform:translateY(-6px) rotate(-2deg)}}
+#accL .alh span{background:linear-gradient(90deg,#2563eb,#06b6d4,#7c3aed,#2563eb);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gradSlide 6s linear infinite}
+@keyframes gradSlide{to{background-position:250% 0}}
+#accL .acl{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(30,64,175,.16)}
+#accL #aGo,#accL button[type=submit]{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+#accL #aGo::after,#accL button[type=submit]::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+#accL #aGo:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(37,99,235,.4)}
+#accL #aGo:active{transform:scale(.98)}
+#accL .agg{transition:transform .2s,box-shadow .2s}#accL .agg:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.14)}
+#accL input{transition:box-shadow .25s,border-color .25s}
+#accL input:focus{box-shadow:0 0 0 4px rgba(56,189,248,.28)}
+/* loading screen */
+#kLoad{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#0b1e33,#102d4a 60%,#0f3a5e);color:#fff;transition:opacity .5s,transform .5s}
+#kLoad.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#kLoad .ld-bg{position:absolute;inset:0;overflow:hidden}
+#kLoad .b1{width:60vmin;height:60vmin;left:8%;top:10%;background:radial-gradient(circle,#38bdf8,transparent 65%);animation:lbA 9s ease-in-out infinite alternate}
+#kLoad .b2{width:55vmin;height:55vmin;right:6%;bottom:6%;background:radial-gradient(circle,#818cf8,transparent 65%);animation:lbB 11s ease-in-out infinite alternate}
+#kLoad .ld-in{position:relative;text-align:center;padding:24px}
+#kLoad .ld-ring{position:relative;width:132px;height:132px;margin:0 auto 18px;display:grid;place-items:center}
+#kLoad .ld-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#kLoad .ld-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+#kLoad .r0{stroke:rgba(255,255,255,.14)}
+#kLoad .r1{stroke:#38bdf8;stroke-dasharray:340;stroke-dashoffset:260;transform-origin:center;animation:ringSpin 1.3s linear infinite}
+@keyframes ringSpin{0%{transform:rotate(0);stroke-dashoffset:300}50%{stroke-dashoffset:90}100%{transform:rotate(360deg);stroke-dashoffset:300}}
+#kLoad .ld-ring img{width:84px;height:84px;border-radius:50%;animation:ldPulse 1.6s ease-in-out infinite;box-shadow:0 0 36px rgba(56,189,248,.5)}
+@keyframes ldPulse{50%{transform:scale(1.07)}}
+#kLoad .ld-k{display:flex;gap:6px;justify-content:center;font-size:2.4rem;font-weight:800;letter-spacing:.04em}
+#kLoad .ld-k span{display:inline-block;animation:ldHop 1.2s ease-in-out infinite;background:linear-gradient(180deg,#fff,#7dd3fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#kLoad .ld-k span:nth-child(2){animation-delay:.15s}#kLoad .ld-k span:nth-child(3){animation-delay:.3s}
+@keyframes ldHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-12px)}}
+#kLoad .ld-t{margin:10px 0 16px;font-size:1rem;opacity:.85;min-height:1.4em}
+#kLoad .ld-bar{width:min(260px,70vw);height:6px;margin:0 auto;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
+#kLoad .ld-bar b{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#38bdf8,#818cf8);animation:ldBar 1.6s cubic-bezier(.4,.1,.2,1) forwards}
+@keyframes ldBar{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.lfx .lg{display:none}#kLoad .r1{animation:none;stroke-dashoffset:120}#kLoad .ld-bar b{animation-duration:.01ms}}
