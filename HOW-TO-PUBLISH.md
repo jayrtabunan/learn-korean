@@ -12,7 +12,7 @@ Time needed: about 10 minutes. You need a free GitHub account.
 
 ## 3. Upload the files
 1. On the new empty repository page, press **uploading an existing file**.
-2. Open the unzipped folder, select EVERYTHING inside it (**index.html**, **style.css**, the **assets** folder, **.nojekyll**, **README.md**) and drag it all into the GitHub page.
+2. Open the unzipped folder, select EVERYTHING inside it (**index.html**, **style.css**, **config.js**, the **assets** folder, **.nojekyll**, **README.md**) and drag it all into the GitHub page.
    Dragging the whole **assets** folder keeps its 3 files inside it. Every file is under 11 MB, so it is within GitHub's 25 MB upload limit.
    (If .nojekyll does not show in your file picker, skip it; the site still works.)
 3. Wait until the upload bar finishes and all files are listed (about 20 MB in total). 
@@ -39,3 +39,13 @@ Open the repository > **Add file** > **Upload files**, upload the new index.html
 - Accounts, role changes and upgrades are saved per browser/device. A role you change on your laptop will not appear on a student's phone. Upgrade codes work on any device.
 - To get automatic sync on all devices and password-reset emails, the site needs a database (Supabase, free). Ask Claude to add it after you create a Supabase project and have your Project URL and anon key.
 - Keep your signing passphrase private. Never upload it to GitHub.
+
+## Turn on "Sign in with Google" (optional, free)
+1. Go to https://console.cloud.google.com, create a project, then open **APIs & Services > Credentials**.
+2. **Create credentials > OAuth client ID**, type **Web application**.
+3. Under **Authorized JavaScript origins** add `https://jayrtabunan.github.io` (and later your own domain). Create it and copy the **Client ID**.
+4. On GitHub open **config.js**, press the pencil (edit), paste the Client ID between the quotes, and commit.
+Until then, the Google button shows a friendly "not set up yet" message. Super Admin accounts always sign in with email and password.
+
+## Forgot password
+Students press **Forgot password?**, copy the request and send it to you. In the **Users** tab > **Upgrade & password reset codes**, choose **Password reset**, enter their Gmail and your signing passphrase, then send them the code. They paste it, choose a new password, and are signed in.
