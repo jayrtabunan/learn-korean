@@ -843,3 +843,4 @@ html[data-theme=dark] .lfx .lg{color:#7dd3fc}
 @keyframes ldBar{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.lfx .lg{display:none}#kLoad .r1{animation:none;stroke-dashoffset:120}#kLoad .ld-bar b{animation-duration:.01ms}}
 @media(max-width:640px){.kbarL{align-items:flex-start}.kbarL .kclk{flex-direction:column;align-items:flex-end;gap:0;padding:5px 12px;border-radius:14px;line-height:1.25}.kbarL .kclk .kd{display:block;font-size:12px}.kbarL .kclk .kt{min-width:0}}
+.qgo::-webkit-outer-spin-button,.qgo::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.qgo{-moz-appearance:textfield;appearance:textfield}

@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796480429";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796481563";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796480429"></script>
-<script src="assets/images-1.js?v=1796480429"></script>
-<script src="assets/images-2.js?v=1796480429"></script>
-<script src="assets/images-3.js?v=1796480429"></script>
+<script src="config.js?v=1796481563"></script>
+<script src="assets/images-1.js?v=1796481563"></script>
+<script src="assets/images-2.js?v=1796481563"></script>
+<script src="assets/images-3.js?v=1796481563"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learn Korean: Basic to Pro</title>
-<link rel="stylesheet" href="style.css?v=1796480429">
+<link rel="stylesheet" href="style.css?v=1796481563">
 </head>
 <body>
 <main>
@@ -233,7 +233,7 @@ load();
 // conversations
 var tr=0,ro=true,en=true;
 function lines(l){return "<div class='cl'><button class='sm' data-s='"+encodeURIComponent(l[1])+"' aria-label='Speak'>🔊</button><div class='t'><b>"+l[1]+"</b>"+(ro?"<div class='mu'>"+l[2]+"</div>":"")+(en?"<div class='mu'>"+l[3]+"</div>":"")+"</div></div>"}
-function bindSp(){document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(e){e.stopPropagation();say(decodeURIComponent(b.dataset.s))}})}
+function bindSp(){document.querySelectorAll("button[data-s]").forEach(function(b){b.onclick=function(e){e.stopPropagation();say(decodeURIComponent(b.dataset.s))}})}
 function topics(){
  var S=tr?ESEC:GSEC,gn=0;
  $("cn").innerHTML=tr?"EPS-TOPIK is a listening and reading exam, not a speaking test. Use these dialogues to train your ear and to recognize the right answer. All 102 topics are ready.":"All 70 topics are ready. Tap a topic to open its lesson.";
