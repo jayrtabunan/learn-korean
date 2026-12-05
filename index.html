@@ -1703,6 +1703,7 @@ window.ACC={max:function(k){return F[k]||0},user:function(){return CU}};
 function modal(title,msg){
  var o=document.createElement("div");o.className="acm";o.innerHTML="<div class='acb' role='dialog' aria-modal='true'><h3>"+esc(title)+"</h3><p>"+esc(msg)+"</p><button class='btn on' type='button'>OK</button></div>";
  document.body.appendChild(o);var b=o.querySelector("button");b.onclick=function(){o.remove()};o.onclick=function(e){if(e.target===o)o.remove()};b.focus()}
+function fmtD(t){try{return new Date(t).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}catch(e){return ""}}
 function deny(what,tab){upgradeModal(what,tab)}
 // ---------- login
 var LKEY="kacc_f",fails=0,until=0;
@@ -1725,7 +1726,7 @@ function showLogin(msg){
 function adopt(r,salt,full){
  var su=r.user,u=DB.users.filter(function(x){return x.email.toLowerCase()===su.email})[0];
  if(!u){u={};DB.users.push(u)}
- u.email=su.email;u.name=su.name;u.role=su.role;u.active=su.active!==false;u.super=!!su.super;u.admin=!!su.super;u.over=su.over||null;u.reg=su.reg||u.reg;
+ u.email=su.email;u.name=su.name;u.role=su.role;u.active=su.active!==false;u.super=!!su.super;u.admin=!!su.super;u.over=su.over||null;u.reg=su.reg||u.reg;u.until=su.until||0;
  if(full){u.salt=salt;u.hash=full}else if(!u.hash||u.hash.length<40||u.hash.slice(0,20)!==r.tag){u.salt="";u.hash=r.tag}
  if(r.roles)DB.roles=r.roles;
  save();return u}
@@ -1835,8 +1836,10 @@ function copyText(t,btn){var ok=function(){if(btn){var o=btn.textContent;btn.tex
  try{navigator.clipboard.writeText(t).then(ok,function(){fallback()})}catch(e){fallback()}
  function fallback(){var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}ta.remove()}}
 function planFor(tab){var pr=DB.roles.Pro;if(CU.role==="Pro")return "Max";if(!tab||(pr&&pr.tabs.indexOf(tab)>-1))return "Pro";return "Max"}
+var PAYCFG=null;
 function upgradeModal(what,tab){
- if(!CU)return;var old=document.querySelector(".upm");if(old)old.remove();
+ if(!CU)return;
+ if(remote()&&PAYCFG===null){PAYCFG=false;rcall("plans",{}).then(function(r){PAYCFG=r&&r.ok?r:false;if(document.querySelector(".upm"))upgradeModal(what,tab)}).catch(function(){PAYCFG=false})}var old=document.querySelector(".upm");if(old)old.remove();
  var cur=CU.role,sug=planFor(tab),sel=RANK[sug]>RANK[cur]?sug:"Max";
  var o=document.createElement("div");o.className="upm";
  function cards(){return ["Pro","Max"].map(function(n){var P2=PLANS[n],have=RANK[n]<=RANK[cur];return "<button type='button' class='upc"+(n===sel?" sel":"")+(have?" have":"")+"' data-pl='"+n+"'"+(have?" disabled":"")+"><span class='upt'>"+n+(n===sug&&!have?" <em>Recommended</em>":"")+(have?" <em>"+(n===cur?"Your plan":"Included")+"</em>":"")+"</span><span class='ups'>"+esc(P2.tag)+"</span><ul>"+P2.pts.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></button>"}).join("")}
@@ -1849,13 +1852,30 @@ function upgradeModal(what,tab){
   "<div class='ups2'><p class='upn'>2 · Have an upgrade code?</p><div class='upr'><input id='upCode' type='text' placeholder='Paste your upgrade code here' autocomplete='off' spellcheck='false'><button type='button' class='hbtn p' id='upAp'>Apply</button></div><p class='uper' id='upEr' role='alert'></p></div></div>";
   o.querySelector(".upx").onclick=function(){o.remove()};
   o.querySelectorAll("[data-pl]").forEach(function(b){b.onclick=function(){sel=b.dataset.pl;var t=$("upCode")?$("upCode").value:"";draw();if($("upCode"))$("upCode").value=t}});
-  if(remote()){var s1=o.querySelector(".ups1"),s2=o.querySelector(".ups2");
-   if(s1)s1.innerHTML="<p class='upn'>Request this plan</p><p class='upm2' style='margin:0 0 10px'>We email the administrator. When it is approved your new modules unlock by themselves, no code needed.</p><div class='upr'><button type='button' class='hbtn p' id='upRq'>Send upgrade request</button></div><p class='uper' id='upEr' role='alert'></p>";
-   if(s2)s2.remove();
-   $("upRq").onclick=function(){var b=this,er=$("upEr");b.disabled=true;er.textContent="";
+  if(remote()){var s1=o.querySelector(".ups1"),s2=o.querySelector(".ups2");if(s2)s2.remove();
+   var cf=PAYCFG,hasPay=!!(cf&&(cf.paymongo||cf.paypal||(cf.manual&&Object.keys(cf.manual).length)));
+   function reqBox(){return "<p class='upm2' style='margin:12px 0 8px'>"+(hasPay?"Prefer to pay another way (bank transfer, cash)? Ask the administrator:":"We email the administrator. When it is approved your new modules unlock by themselves, no code needed.")+"</p><div class='upr'><button type='button' class='hbtn "+(hasPay?"s":"p")+"' id='upRq'>Send upgrade request</button></div><p class='uper' id='upEr' role='alert'></p>"}
+   function bindReq(){var rq=$("upRq");if(!rq)return;rq.onclick=function(){var b=this,er=$("upEr");b.disabled=true;er.textContent="";
     rcall("upgrade",{t:curTok(),plan:sel}).then(function(r){if(!r.ok){b.disabled=false;if(r.auth){dl("kacc_s");location.reload();return}er.textContent=r.err||"Could not send the request.";return}
      o.querySelector(".upb").innerHTML="<button class='upx' type='button' aria-label='Close'>×</button><div class='upok'><div class='upe'>📨</div><h3>"+(r.pending?"Your request is already waiting":"Request sent!")+"</h3><p class='upl'>The administrator will review it. When it is approved, your new modules unlock automatically.</p><button class='hbtn p' id='upDn' type='button'>OK</button></div>";
-     o.querySelector(".upx").onclick=function(){o.remove()};$("upDn").onclick=function(){o.remove()}}).catch(function(){b.disabled=false;er.textContent="Could not reach the server. Please try again."})};
+     o.querySelector(".upx").onclick=function(){o.remove()};$("upDn").onclick=function(){o.remove()}}).catch(function(){b.disabled=false;er.textContent="Could not reach the server. Please try again."})}}
+   if(s1){
+    if(hasPay&&(RANK[sel]>RANK[cur]||(RANK[sel]===RANK[cur]&&CU.until))){
+     var pr=cf.prices[sel]||{},ph=Number(pr.PHP).toLocaleString(),us=Number(pr.USD).toFixed(2);
+     s1.innerHTML="<p class='upn'>Pay once · "+esc(sel)+" for life · instant upgrade</p><div class='upd'><div class='upp sel'><b>"+esc(sel)+" lifetime</b><span>₱"+ph+" <small>or $"+us+"</small></span></div></div>"+
+      "<div class='upr'>"+(cf.paymongo?"<button type='button' class='hbtn p' id='upPm'>💳 Card · GCash · Maya · GrabPay — ₱"+ph+"</button>":"")+(cf.paypal?"<button type='button' class='hbtn p' id='upPp'>🅿 PayPal — $"+us+"</button>":"")+Object.keys(cf.manual||{}).map(function(k){return "<button type='button' class='hbtn p' data-mn='"+k+"'>"+(k==='gcash'?"📱 GCash":"📱 Maya")+" — ₱"+ph+"</button>"}).join("")+"</div><div id='upMan'></div><p class='upm2'>You will be taken to a secure payment page. Your plan unlocks by itself as soon as the payment is confirmed. We never see your card details.</p><p class='upe2 uper' id='upPe' role='alert'></p>"+reqBox();
+     function go(prov,btn){var er=$("upPe");er.textContent="";btn.disabled=true;var t0=btn.textContent;btn.textContent="Opening secure payment…";
+      rcall("checkout",{t:curTok(),plan:sel,provider:prov}).then(function(r){if(!r.ok){btn.disabled=false;btn.textContent=t0;if(r.auth){dl("kacc_s");location.reload();return}er.textContent=r.err||"Could not start the payment.";return}
+       try{localStorage.setItem("kpay",JSON.stringify({ref:r.ref,at:Date.now()}))}catch(e){}location.href=r.url}).catch(function(){btn.disabled=false;btn.textContent=t0;er.textContent="Could not reach the server. Please try again."})}
+     if($("upPm"))$("upPm").onclick=function(){go("paymongo",this)};if($("upPp"))$("upPp").onclick=function(){go("paypal",this)};
+     s1.querySelectorAll("[data-mn]").forEach(function(b){b.onclick=function(){var k=b.dataset.mn,m=cf.manual[k],nm=k==="gcash"?"GCash":"Maya",box=$("upMan"),er=$("upPe");er.textContent="";
+      box.innerHTML="<div class='upmn'><p class='upn'>Pay by "+nm+"</p><ol><li>Open "+nm+" and send exactly <b>₱"+ph+"</b> to <b>"+esc(m.name||"")+"</b> · <b>"+esc(m.number)+"</b>.</li><li>Type the reference number from your receipt below.</li><li>The administrator checks it and unlocks "+esc(sel)+" for life, usually within a day.</li></ol><div class='upr'><input id='upRef' type='text' placeholder='Reference number' autocomplete='off' maxlength='40'><button type='button' class='hbtn p' id='upMs'>Submit payment</button></div></div>";
+      $("upMs").onclick=function(){var bt=this;er.textContent="";bt.disabled=true;
+       rcall("manualpay",{t:curTok(),plan:sel,method:k,refno:$("upRef").value}).then(function(r){if(!r.ok){bt.disabled=false;if(r.auth){dl("kacc_s");location.reload();return}er.textContent=r.err||"Could not send.";return}
+        o.querySelector(".upb").innerHTML="<button class='upx' type='button' aria-label='Close'>×</button><div class='upok'><div class='upe'>📨</div><h3>"+(r.pending?"Your payment is already waiting":"Payment submitted!")+"</h3><p class='upl'>The administrator will check your "+nm+" payment. When it is confirmed, your new modules unlock automatically.</p><button class='hbtn p' id='upDn' type='button'>OK</button></div>";
+        o.querySelector(".upx").onclick=function(){o.remove()};$("upDn").onclick=function(){o.remove()}}).catch(function(){bt.disabled=false;er.textContent="Could not reach the server. Please try again."})}}});
+    }else s1.innerHTML="<p class='upn'>Request this plan</p>"+reqBox();
+    bindReq()}
    return}
   $("upCp").onclick=function(){copyText(msg(),this)};
   $("upAp").onclick=function(){var b=this,er=$("upEr");er.textContent="";er.className="uper";b.disabled=true;
@@ -1942,12 +1962,37 @@ function forgotModal(prefill){
   (function(){if($("fgP").value!==$("fgP2").value)return Promise.reject(new Error("The two passwords do not match."));return applyReset(e.value,$("fgC").value,$("fgP").value)})().then(function(u){b.disabled=false;resetDone(o,u.email)}).catch(function(x){b.disabled=false;er.textContent=x.message||"That did not work."})}}
 // ---------- enforce
 function toast(m){var d=document.createElement("div");d.className="ktoast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.classList.add("out")},4200);setTimeout(function(){d.remove()},4800)}
+
+// ---------- payment return (after PayMongo / PayPal)
+function payReturn(){
+ var ref="",cancel=false;try{var q=new URLSearchParams(location.search);ref=q.get("paid")||"";cancel=q.get("cancel")==="1";
+  if(ref||cancel||q.get("token")){q.delete("paid");q.delete("cancel");q.delete("token");q.delete("PayerID");var qs=q.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash)}}catch(e){}
+ var st=null;try{st=JSON.parse(localStorage.getItem("kpay")||"null")}catch(e){}
+ if(!ref&&st&&Date.now()-st.at<864e5&&!cancel)ref=st.ref;
+ if(cancel){try{localStorage.removeItem("kpay")}catch(e){}toast("Payment cancelled. You were not charged.");return}
+ if(!ref||window.__paying)return;window.__paying=1;
+ var o=document.createElement("div");o.className="upm";
+ function box(h){o.innerHTML="<div class='upb' role='dialog' aria-modal='true'><div class='upok'>"+h+"</div></div>"}
+ box("<div class='upe'>⏳</div><h3>Confirming your payment…</h3><p class='upl'>Please wait a moment. Do not close this page.</p>");document.body.appendChild(o);
+ var tries=0;
+ function done(r){try{localStorage.removeItem("kpay")}catch(e){}window.__paying=0;
+  var su=r.user;CU.role=su.role;CU.until=su.until||0;if(r.roles)DB.roles=r.roles;save();setPolicy();navLock();filterCards();marks();acct();renderHome();
+  box("<div class='upe'>🎉</div><h3>Payment received. You are now on "+esc(su.role)+"!</h3><p class='upl'>Your new modules are unlocked for life. A receipt was sent to your email.</p><button class='hbtn p' id='payOk' type='button'>Start learning</button>");
+  $("payOk").onclick=function(){o.remove();goTab("h")}}
+ function fail(m,keep){window.__paying=0;if(!keep)try{localStorage.removeItem("kpay")}catch(e){}
+  box("<div class='upe'>⚠️</div><h3>We could not confirm the payment</h3><p class='upl'>"+esc(m)+" If you were charged, your plan will unlock automatically once it clears, or contact the administrator with your payment receipt.</p><button class='hbtn p' id='payOk' type='button'>OK</button>");$("payOk").onclick=function(){o.remove()}}
+ function tick(){tries++;rcall("confirm",{t:curTok(),ref:ref}).then(function(r){
+   if(!r.ok){if(r.auth){dl("kacc_s");location.reload();return}fail(r.err||"Something went wrong.");return}
+   if(r.status==="paid"){done(r);return}
+   if(tries<14){setTimeout(tick,3000)}else fail("The payment is still pending.",true)
+  }).catch(function(){if(tries<14)setTimeout(tick,3000);else fail("Could not reach the server.",true)})}
+ tick()}
 function refresh(){
  if(!remote()||!CU)return;var t=curTok();if(!t)return;
  rcall("me",{t:t}).then(function(r){
   if(!r.ok){if(r.auth){dl("kacc_s");location.reload()}return}
-  var su=r.user,sig=function(){return JSON.stringify([CU.role,CU.active,CU.super,CU.over,CU.name,DB.roles])},before=sig(),oldRole=CU.role;
-  CU.role=su.role;CU.name=su.name;CU.over=su.over||null;CU.super=!!su.super;CU.admin=CU.super;CU.active=su.active!==false;if(r.roles)DB.roles=r.roles;
+  var su=r.user,sig=function(){return JSON.stringify([CU.role,CU.active,CU.super,CU.over,CU.name,CU.until,DB.roles])},before=sig(),oldRole=CU.role;
+  CU.role=su.role;CU.until=su.until||0;CU.name=su.name;CU.over=su.over||null;CU.super=!!su.super;CU.admin=CU.super;CU.active=su.active!==false;if(r.roles)DB.roles=r.roles;
   if(sig()!==before){save();setPolicy();navLock();filterCards();marks();acct();renderHome();
    if(CU.role!==oldRole)toast(RANK[CU.role]>RANK[oldRole]?"🎉 Your plan was upgraded to "+CU.role+"!":"Your plan is now "+CU.role+".");else toast("Your access was updated.")}
  }).catch(function(){})}
@@ -1955,7 +2000,7 @@ var W0=null,obs=[],raf=0;
 function enter(u){
  CU=u;setPolicy();var L=$("accL");if(L)L.hidden=true;document.documentElement.classList.remove("acc-locked");
  acct();navLock();usersTab();filterCards();marks();watch();renderHome();
- if(remote()){refresh();if(!window.__kr){window.__kr=setInterval(refresh,45000);document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()})}}
+ if(remote()){payReturn();refresh();if(!window.__kr){window.__kr=setInterval(refresh,45000);document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()})}}
  var hb=document.querySelector('nav button[data-t="h"]');if(hb){hb.dataset.acc="1";hb.click();delete hb.dataset.acc}
  window.scrollTo(0,0)}
 function acct(){var a=$("accA");if(!a){a=document.createElement("div");a.id="accA";a.className="acct";var tp=document.querySelector(".tpick"),br=document.querySelector(".brand");if(tp&&tp.parentNode)tp.parentNode.insertBefore(a,tp.nextSibling);else if(br)br.appendChild(a)}
@@ -2037,7 +2082,7 @@ function drawUsers(){
  var S=$("users");if(!S)return;
  var h="<h2>Users &amp; access</h2><p class='mu'>Add users, choose an access role (Basic, Pro or Max), and set exactly which modules each person can open. "+(remote()?"Changes are saved to your Google Sheet and reach every device automatically.":"Changes are saved on this device. To make them live for everyone, press <b>Export</b> and send me the file.")+"</p>"+(note?"<p class='acn'>"+esc(note)+"</p>":"");
  h+="<h4 class='mh'>Users ("+DB.users.length+")</h4><div class='tw'><table class='ut'><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Access</th><th>Status</th><th></th></tr></thead><tbody>"+
- DB.users.map(function(u,i){return "<tr><td>"+esc(u.name)+"</td><td>"+esc(u.email)+"</td><td>"+(u.super?"<span class='bd sa'>SUPER ADMIN</span>":"<span class='bd'>"+esc(u.role)+(u.over?" +custom":"")+"</span>")+"</td><td>"+accStrip(u)+"</td><td>"+(u.active?"Active":"Off")+"</td><td class='ua'>"+((u.super&&!isSup())?"<span class='mu'>🔒 Protected</span>":"<button class='chip' data-e='"+i+"'>Edit</button>")+"</td></tr>"}).join("")+"</tbody></table></div>";
+ DB.users.map(function(u,i){return "<tr><td>"+esc(u.name)+"</td><td>"+esc(u.email)+"</td><td>"+(u.super?"<span class='bd sa'>SUPER ADMIN</span>":"<span class='bd'>"+esc(u.role)+(u.over?" +custom":"")+"</span>"+(u.until&&u.role!=="Basic"?"<br><small class='mu'>until "+fmtD(u.until)+"</small>":""))+"</td><td>"+accStrip(u)+"</td><td>"+(u.active?"Active":"Off")+"</td><td class='ua'>"+((u.super&&!isSup())?"<span class='mu'>🔒 Protected</span>":"<button class='chip' data-e='"+i+"'>Edit</button>")+"</td></tr>"}).join("")+"</tbody></table></div>";
  h+="<h4 class='mh'>Add a user</h4><form class='uf' id='uAdd'><label>Name<input id='uaN' type='text' required></label><label>Email<input id='uaE' type='email' required></label><label>Password (8+, A-z, 0-9, symbol)<input id='uaP' type='text' minlength='8' required autocomplete='off'></label><label>Role<select id='uaR' class='sel'>"+ROLES.map(function(r){return "<option>"+r+"</option>"}).join("")+"</select></label>"+(isSup()?"<label class='pc'><input id='uaS' type='checkbox'> Super admin (all tabs incl. Users, protected)</label>":"")+"<button class='btn on' type='submit'>Add user</button></form>";
  if(isSup()&&remote())h+=reqPanel();
  if(isSup()&&!remote()){h+="<h4 class='mh'>Upgrade &amp; password reset codes</h4><p class='mu'>Make a code that upgrades one student to Pro or Max, or lets them set a new password, on any device. Send it to them; they paste it under <b>Upgrade → Have an upgrade code</b>. A code only works for the email it was made for, and stops working after the days you choose.</p><div class='uf' id='ugF'><label>Student email<input id='ugE' type='email' list='ugL' placeholder='student@example.com'><datalist id='ugL'>"+DB.users.filter(function(x){return !x.super}).map(function(x){return "<option value='"+esc(x.email)+"'>"}).join("")+"</datalist></label><label>Plan<select id='ugR' class='sel'><option value='Pro'>Upgrade to Pro</option><option value='Max'>Upgrade to Max</option><option value='RESET'>Password reset</option></select></label><label>Valid for (days)<input id='ugD' type='number' min='1' max='90' value='7'></label><label>Signing passphrase<input id='ugP' type='password' autocomplete='off' placeholder='Kept by the owner'></label><button class='btn on' type='button' id='ugG'>Make code</button></div><p class='uper' id='ugEr' role='alert'></p><textarea id='ugO' rows='4' readonly hidden style='width:100%;margin-top:8px'></textarea><div class='ctl' style='justify-content:flex-start'><button class='chip' id='ugC' hidden>📋 Copy message for the student</button></div>"}
@@ -2055,7 +2100,7 @@ function pullUsers(){
  return rcall("users",{t:curTok()}).then(function(r){
   if(!r.ok)return;var have={};
   r.users.forEach(function(su){have[su.email]=1;var u=DB.users.filter(function(x){return x.email.toLowerCase()===su.email})[0];if(!u){u={salt:"",hash:su.tag};DB.users.push(u)}
-   u.email=su.email;u.name=su.name;u.role=su.role;u.active=su.active!==false;u.super=!!su.super;u.admin=!!su.super;u.over=su.over||null;u.reg=su.reg||u.reg;
+   u.email=su.email;u.name=su.name;u.role=su.role;u.active=su.active!==false;u.super=!!su.super;u.admin=!!su.super;u.over=su.over||null;u.reg=su.reg||u.reg;u.until=su.until||0;
    if(!u.hash||u.hash.length<40||u.hash.slice(0,20)!==su.tag){u.hash=su.tag;u.salt=""}});
   DB.users=DB.users.filter(function(u){return have[u.email.toLowerCase()]});
   if(r.roles)DB.roles=r.roles;REQS=r.requests||[];save();drawUsers()}).catch(function(){})}
@@ -2064,7 +2109,7 @@ function pushUsers(list,rolesToo){
  var us=list.map(function(x){var o=x.u,p={email:o.email,old:x.old,name:o.name,role:o.role,active:o.active,super:!!o.super,over:o.over||null};if(o.hash&&o.hash.length>=40&&o.salt){p.salt=o.salt;p.hash=o.hash}return p});
  return rcall("adminSet",{t:curTok(),users:us,roles:rolesToo?DB.roles:undefined}).then(function(r){if(!r.ok)note=r.err||"Sheet sync failed.";return r}).catch(function(){note="Saved here, but the sheet could not be reached. Try again."})}
 function reqPanel(){
- return "<h4 class='mh'>Upgrade requests ("+REQS.length+")</h4>"+(REQS.length?"<div class='tw'><table class='ut'><thead><tr><th>Student</th><th>Email</th><th>From</th><th>Wants</th><th></th></tr></thead><tbody>"+REQS.map(function(q){return "<tr><td>"+esc(q.name)+"</td><td>"+esc(q.email)+"</td><td>"+esc(q.from)+"</td><td><span class='bd'>"+esc(q.plan)+"</span></td><td class='ua'><button class='chip' data-rq='"+esc(q.id)+"' data-ap='1'>✓ Approve</button> <button class='chip' data-rq='"+esc(q.id)+"' data-ap='0'>Decline</button></td></tr>"}).join("")+"</tbody></table></div>":"<p class='mu'>No pending requests.</p>")+"<div class='ctl' style='justify-content:flex-start'><button class='chip' id='uSync'>↻ Sync from sheet</button></div>"}
+ return "<h4 class='mh'>Upgrade requests ("+REQS.length+")</h4>"+(REQS.length?"<div class='tw'><table class='ut'><thead><tr><th>Student</th><th>Email</th><th>From</th><th>Wants</th><th>Payment</th><th></th></tr></thead><tbody>"+REQS.map(function(q){return "<tr><td>"+esc(q.name)+"</td><td>"+esc(q.email)+"</td><td>"+esc(q.from)+"</td><td><span class='bd'>"+esc(q.plan)+"</span></td><td>"+esc(q.note||"—")+"</td><td class='ua'><button class='chip' data-rq='"+esc(q.id)+"' data-ap='1'>✓ Approve</button> <button class='chip' data-rq='"+esc(q.id)+"' data-ap='0'>Decline</button></td></tr>"}).join("")+"</tbody></table></div>":"<p class='mu'>No pending requests.</p>")+"<div class='ctl' style='justify-content:flex-start'><button class='chip' id='uSync'>↻ Sync from sheet</button></div>"}
 function flash(m){note=m;drawUsers()}
 function bindUsers(S){
  S.querySelectorAll("[data-rq]").forEach(function(b){b.onclick=function(){b.disabled=true;var ap=b.dataset.ap==="1";rcall("decide",{t:curTok(),id:b.dataset.rq,approve:ap}).then(function(r){note=r.ok?(ap?"Approved. The student is upgraded and emailed.":"Declined."):(r.err||"Could not save.");return pullUsers()})}});
