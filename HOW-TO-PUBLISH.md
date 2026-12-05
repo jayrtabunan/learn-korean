@@ -49,3 +49,13 @@ Until then, the Google button shows a friendly "not set up yet" message. Super A
 
 ## Forgot password
 Students press **Forgot password?**, copy the request and send it to you. In the **Users** tab > **Upgrade & password reset codes**, choose **Password reset**, enter their Gmail and your signing passphrase, then send them the code. They paste it, choose a new password, and are signed in.
+
+## IMPORTANT: upload the question pictures (folders p and l)
+The 960 Reading and Listening questions load their pictures from two folders next to index.html:
+- `p`  (Reading pictures, 24 files)
+- `l`  (Listening pictures, 24 files)
+They come in the separate file `question-pictures.zip` (about 55 MB). Unzip it, then in your GitHub repository press **Add file > Upload files** and drag the **p** folder in, press **Commit changes**; then do the same for the **l** folder. (GitHub accepts up to 100 files at a time and each picture file is only about 1.6 MB.)
+Without these two folders the question pictures stay blank.
+
+## If something does not work: open check.html
+Go to `https://jayrtabunan.github.io/learn-korean/check.html`. It tests config.js, your Apps Script web app, the Google sign-in code and Google's library, and has a "Test Sign in with Google" button that prints the exact error. Fix any red line, then try again.

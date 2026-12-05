@@ -1950,7 +1950,7 @@ function marks(){raf=0;if(!CU)return;
  document.querySelectorAll("#l .lc[data-k]").forEach(function(b){lock(b,!F.lessons(+b.dataset.k+1))});
  var cn=$("cn"),eps=cn&&/^EPS-TOPIK is a listening/.test(cn.textContent);
  document.querySelectorAll("#cv .tp.ok").forEach(function(b){var m=b.textContent.match(/^\s*(\d+)\./),n=m?+m[1]:0;lock(b,eps?!P.conv_eps:!F.conv(n))});
- ["m","u"].forEach(function(t){document.querySelectorAll("#"+t+" .mt:not(.off)").forEach(function(b){lock(b,!F[t](+b.dataset.n))})});
+ ["m","u"].forEach(function(t){document.querySelectorAll("#"+t+" .mt[data-n]:not(.off)").forEach(function(b){lock(b,!F[t](+b.dataset.n))});document.querySelectorAll("#"+t+" .mt:not([data-n])").forEach(function(b){lock(b,false)})});
  document.querySelectorAll("#lvs .tab").forEach(function(b){var sm=b.querySelector("small");b.style.display=(sm&&/·\s*0$/.test(sm.textContent.trim()))?"none":""});
  [["qp","q"],["qp2","q"],["lp","n"],["lp2","n"]].forEach(function(x){var e=$(x[0]);if(e)e.querySelectorAll("button[data-n]").forEach(function(b){lock(b,+b.dataset.n>F[x[1]])})})}
 function sched(){if(!raf)raf=requestAnimationFrame(marks)}
