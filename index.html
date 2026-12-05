@@ -1756,7 +1756,7 @@ function doRegister(){
  if(!EMAIL_RE.test(em)||em.length>120)return bad("Please enter a valid email address.");
  if(!pwOK(pw))return bad(PW_MSG);
  if(pw!==cf)return bad("The two passwords do not match.");
- if(DB.users.some(function(u){return u.email.toLowerCase()===em}))return bad("This email is already registered. Please sign in.");
+ if(!remote()&&DB.users.some(function(u){return u.email.toLowerCase()===em}))return bad("This email is already registered. Please sign in.");
  er.textContent="";go.disabled=true;
  var salt=newSalt();
  hash(pw,salt).then(function(h){
