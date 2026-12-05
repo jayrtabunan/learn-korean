@@ -632,3 +632,47 @@ html:root body nav button.tlock:hover{opacity:1}
 @media(max-width:820px){.upg-in{display:none}}
 #h .hmu{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .upr a.hbtn.s{color:var(--tx,#142b42)!important;border:1.5px solid #2f7bc0!important;background:transparent!important;padding:10px 16px;border-radius:8px;font-weight:700}.upr a.hbtn.s:hover{background:rgba(47,123,192,.12)!important}
+
+/* ---- login v7: glass card (Sign In / Google / divider) ---- */
+html:root .acl{background:linear-gradient(155deg,rgba(66,98,214,.62),rgba(38,64,160,.5));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.2);border-radius:24px;box-shadow:0 30px 80px rgba(6,16,60,.55),inset 0 1px 0 rgba(255,255,255,.18);color:#e6efff}
+html:root .acl .alb{display:none}
+html:root .acl .alx{padding:34px 32px 28px;gap:14px}
+html:root .acl .alx.li{align-items:stretch;text-align:center}
+html:root .acl .alx h2{font:800 40px/1.1 var(--head);letter-spacing:-.02em;color:#a8f0ff;text-shadow:0 0 22px rgba(120,230,255,.45);margin:0}
+html:root .acl .alx.rg h2{font-size:30px}
+html:root .acl .acs{color:#dbe6ff;font-size:15px;margin:0 0 6px;text-align:center}
+.agg{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#152238;border:0;border-radius:16px;padding:15px 18px;font:600 16px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(10,20,70,.28);transition:.15s}
+.agg:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(10,20,70,.36)}
+.asep{display:flex;align-items:center;gap:14px;margin:6px 0 2px;color:#b8c8ee;font:500 13px 'DM Sans',sans-serif}
+.asep:before,.asep:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.22)}
+html:root .acl input[type=email],html:root .acl input[type=password],html:root .acl input[type=text]{width:100%;box-sizing:border-box;font:400 16px 'DM Sans',sans-serif;padding:15px 18px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);color:#fff;text-align:left}
+html:root .acl input::placeholder{color:rgba(225,234,255,.62)}
+html:root .acl input[type=email]:focus,html:root .acl input[type=password]:focus,html:root .acl input[type=text]:focus{border-color:#8fe8ff;box-shadow:0 0 0 3px rgba(143,232,255,.25);background:rgba(255,255,255,.2)}
+html:root .acl input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 40px #4562c9 inset}
+html:root .acl .alx.rg label{color:#c9d8ff;text-align:left}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+html:root .acl .arow .acr{color:#d4e0ff;font-size:13px}
+.alk2{background:none;border:0;padding:0;cursor:pointer;color:#5fd8ff;font:600 14px 'DM Sans',sans-serif}
+.alk2:hover{text-decoration:underline;color:#9be9ff}
+html:root .acl .alg.agb,html:root .acl .alx.rg .alg{background:linear-gradient(90deg,#08c6e4,#2a7cff);color:#fff;border:0;border-radius:16px;padding:16px 18px;font:700 17px 'DM Sans',sans-serif;justify-content:center;box-shadow:0 12px 30px rgba(20,110,255,.4)}
+html:root .acl .alg.agb:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(20,110,255,.5)}
+html:root .acl .asu{margin:4px 0 0;font-size:14px;color:#dbe6ff}
+html:root .acl .alg2.alg3{border-radius:16px;padding:13px 16px;border-color:rgba(255,255,255,.3);color:#e6efff;justify-content:center}
+html:root .acl .ace{text-align:left;color:#ffb4aa;font-size:13px}
+html:root .acl .alx.rg .acs{font-size:13px}
+@media(max-width:640px){html:root .acl .alx{padding:26px 20px 22px}html:root .acl .alx h2{font-size:32px}}
+/* light theme */
+:root[data-theme="light"] html:root .acl,html:root[data-theme="light"] .acl{background:linear-gradient(155deg,#ffffff,#eaf2ff);border-color:#cfdceb;box-shadow:0 26px 70px rgba(30,70,120,.18);color:#25405d;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root[data-theme="light"] .acl .alx h2{color:#1b5fb3;text-shadow:none}
+html:root[data-theme="light"] .acl .acs,html:root[data-theme="light"] .acl .asu{color:#4d6784}
+html:root[data-theme="light"] .agg{border:1px solid #cfdceb;box-shadow:0 6px 18px rgba(30,70,120,.12)}
+html:root[data-theme="light"] .asep{color:#6f87a0}html:root[data-theme="light"] .asep:before,html:root[data-theme="light"] .asep:after{background:#d3e0ee}
+html:root[data-theme="light"] .acl input[type=email],html:root[data-theme="light"] .acl input[type=password],html:root[data-theme="light"] .acl input[type=text]{background:#f3f8ff;border-color:#c4d5e6;color:#0f2a47}
+html:root[data-theme="light"] .acl input::placeholder{color:#8aa0b6}
+html:root[data-theme="light"] .acl input:-webkit-autofill{-webkit-text-fill-color:#0f2a47;box-shadow:0 0 0 40px #f3f8ff inset}
+html:root[data-theme="light"] .acl .arow .acr{color:#3b556e}
+html:root[data-theme="light"] .alk2{color:#1f6fc2}
+html:root[data-theme="light"] .acl .alx.rg label{color:#2f6aa0}
+html:root[data-theme="light"] .acl .alg2.alg3{color:#1f4f80;border-color:#9fbbd6}
+html:root[data-theme="light"] .acl .ace{color:#c0362c}
+html:root .acl .acs,html:root .acl .asu{font-family:'DM Sans',sans-serif;letter-spacing:0;text-transform:none}
