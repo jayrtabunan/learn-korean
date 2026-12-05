@@ -501,7 +501,7 @@ nav button[data-t=users]{--ic:"🔐"}
 .kth b{font-weight:600}.kth:hover{transform:translateY(-1px);border-color:#80b9e8}
 .kbarL{position:fixed;top:16px;right:18px;z-index:2300;display:flex;align-items:center;gap:10px}
 .kth-in{margin-right:8px;padding:6px 11px;font-size:12px;background:transparent;color:inherit;border-color:rgba(157,177,198,.45)}
-@media(max-width:640px){.kbarL{top:10px;right:10px;gap:8px}.kbarL .kth{padding:7px 11px}.alw{padding-top:34px}.kclk .kd{display:none}}
+@media(max-width:640px){.kbarL{top:10px;right:10px;gap:8px}.kbarL .kth{padding:7px 11px}.alw{padding-top:34px}}
 #accL[hidden]~.kbarL{display:none}
 /* ---- light login ---- */
 :root[data-theme="light"] #accL{background:radial-gradient(circle at 78% 37%,#d3e6f8 0,transparent 34%),linear-gradient(115deg,#f6f9fd,#e8f0f9 68%,#e2edf8);color:#102844}
@@ -842,3 +842,4 @@ html[data-theme=dark] .lfx .lg{color:#7dd3fc}
 #kLoad .ld-bar b{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#38bdf8,#818cf8);animation:ldBar 1.6s cubic-bezier(.4,.1,.2,1) forwards}
 @keyframes ldBar{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.lfx .lg{display:none}#kLoad .r1{animation:none;stroke-dashoffset:120}#kLoad .ld-bar b{animation-duration:.01ms}}
+@media(max-width:640px){.kbarL{align-items:flex-start}.kbarL .kclk{flex-direction:column;align-items:flex-end;gap:0;padding:5px 12px;border-radius:14px;line-height:1.25}.kbarL .kclk .kd{display:block;font-size:12px}.kbarL .kclk .kt{min-width:0}}
