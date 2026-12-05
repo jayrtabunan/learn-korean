@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="assets/images-1.js"></script>
 <script src="assets/images-2.js"></script>
@@ -1967,6 +1968,22 @@ function toast(m){var d=document.createElement("div");d.className="ktoast";d.tex
 
 // ---------- compact menu on phones and tablets (auto-hides)
 function menuInit(){
+ if(!window.__navw){window.__navw=1;var nv2=document.querySelector("nav");if(nv2){
+  nv2.addEventListener("wheel",function(e){if(innerWidth>980&&Math.abs(e.deltaY)>Math.abs(e.deltaX)&&nv2.scrollWidth>nv2.clientWidth){nv2.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+  var ed=function(){nv2.classList.toggle("atend",nv2.scrollLeft+nv2.clientWidth>=nv2.scrollWidth-4)};nv2.addEventListener("scroll",ed);addEventListener("resize",ed);setTimeout(ed,300);
+  nv2.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-t]");if(b&&b.scrollIntoView)setTimeout(function(){try{b.scrollIntoView({block:"nearest",inline:"center"})}catch(x){}},30)})}}
+
+ if(!window.__a11y){window.__a11y=1;
+  var mn=document.querySelector("main"),nv=document.querySelector("nav");
+  if(mn){mn.id=mn.id||"main";mn.setAttribute("tabindex","-1")}
+  if(nv&&!nv.getAttribute("aria-label"))nv.setAttribute("aria-label","Modules");
+  if(!document.querySelector(".skip")){var sk=document.createElement("a");sk.className="skip";sk.href="#main";sk.textContent="Skip to content";sk.onclick=function(e){e.preventDefault();var m=document.getElementById("main");if(m){m.focus();m.scrollIntoView()}};document.body.insertBefore(sk,document.body.firstChild)}
+  var lv=document.createElement("div");lv.className="sr";lv.setAttribute("role","status");lv.setAttribute("aria-live","polite");lv.id="kLive";document.body.appendChild(lv);
+  try{new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;
+    if(m.type==="attributes"&&t.classList&&t.classList.contains("mo")&&m.attributeName==="class"){var c=t.classList.contains("good")?"Correct":t.classList.contains("bad")?"Wrong":"";if(c){lv.textContent="";setTimeout(function(){lv.textContent=c+". "+(t.textContent||"").trim().slice(0,80)},30)}}
+    m.addedNodes&&m.addedNodes.forEach(function(n){if(n.classList&&n.classList.contains("ktoast")){n.setAttribute("role","status");lv.textContent=n.textContent}})})}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],childList:true})}catch(e){}
+  document.querySelectorAll("nav button[data-t]").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll("nav button[data-t]").forEach(function(x){x.removeAttribute("aria-current")});b.setAttribute("aria-current","page")})})}
+
  if($("kMenu"))return;var br=document.querySelector(".brand"),top=document.querySelector(".top");if(!br||!top)return;
  var b=document.createElement("button");b.id="kMenu";b.type="button";b.className="kmenu";b.setAttribute("aria-expanded","false");b.textContent="☰ Menu";
  br.insertBefore(b,br.querySelector(".tpick")||$("accA"));
@@ -2132,7 +2149,7 @@ function drawUsers(){
  var S=$("users");if(!S)return;
  var h="<h2>Users &amp; access</h2><p class='mu'>Add users, choose an access role (Basic, Pro or Max), and set exactly which modules each person can open. "+(remote()?"Changes are saved to your Google Sheet and reach every device automatically.":"Changes are saved on this device. To make them live for everyone, press <b>Export</b> and send me the file.")+"</p>"+(note?"<p class='acn'>"+esc(note)+"</p>":"");
  h+="<h4 class='mh'>Users ("+DB.users.length+")</h4><div class='tw'><table class='ut'><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Access</th><th>Status</th><th></th></tr></thead><tbody>"+
- DB.users.map(function(u,i){return "<tr><td>"+esc(u.name)+"</td><td>"+esc(u.email)+"</td><td>"+(u.super?"<span class='bd sa'>SUPER ADMIN</span>":"<span class='bd'>"+esc(u.role)+(u.over?" +custom":"")+"</span>"+(u.until&&u.role!=="Basic"?"<br><small class='mu'>until "+fmtD(u.until)+"</small>":""))+"</td><td>"+accStrip(u)+"</td><td>"+(u.active?"Active":"Off")+"</td><td class='ua'>"+((u.super&&!isSup())?"<span class='mu'>🔒 Protected</span>":"<button class='chip' data-e='"+i+"'>Edit</button>")+"</td></tr>"}).join("")+"</tbody></table></div>";
+ DB.users.map(function(u,i){return "<tr><td data-l='Name'>"+esc(u.name)+"</td><td data-l='Email'>"+esc(u.email)+"</td><td data-l='Role'>"+(u.super?"<span class='bd sa'>SUPER ADMIN</span>":"<span class='bd'>"+esc(u.role)+(u.over?" +custom":"")+"</span>"+(u.until&&u.role!=="Basic"?"<br><small class='mu'>until "+fmtD(u.until)+"</small>":""))+"</td><td data-l='Access'>"+accStrip(u)+"</td><td data-l='Status'>"+(u.active?"Active":"Off")+"</td><td class='ua'>"+((u.super&&!isSup())?"<span class='mu'>🔒 Protected</span>":"<button class='chip' data-e='"+i+"'>Edit</button>")+"</td></tr>"}).join("")+"</tbody></table></div>";
  h+="<h4 class='mh'>Add a user</h4><form class='uf' id='uAdd'><label>Name<input id='uaN' type='text' required></label><label>Email<input id='uaE' type='email' required></label><label>Password (8+, A-z, 0-9, symbol)<input id='uaP' type='text' minlength='8' required autocomplete='off'></label><label>Role<select id='uaR' class='sel'>"+ROLES.map(function(r){return "<option>"+r+"</option>"}).join("")+"</select></label>"+(isSup()?"<label class='pc'><input id='uaS' type='checkbox'> Super admin (all tabs incl. Users, protected)</label>":"")+"<button class='btn on' type='submit'>Add user</button></form>";
  if(isSup()&&remote())h+=reqPanel()+pricePanel();
  if(isSup()&&!remote()){h+="<h4 class='mh'>Upgrade &amp; password reset codes</h4><p class='mu'>Make a code that upgrades one student to Pro or Max, or lets them set a new password, on any device. Send it to them; they paste it under <b>Upgrade → Have an upgrade code</b>. A code only works for the email it was made for, and stops working after the days you choose.</p><div class='uf' id='ugF'><label>Student email<input id='ugE' type='email' list='ugL' placeholder='student@example.com'><datalist id='ugL'>"+DB.users.filter(function(x){return !x.super}).map(function(x){return "<option value='"+esc(x.email)+"'>"}).join("")+"</datalist></label><label>Plan<select id='ugR' class='sel'><option value='Pro'>Upgrade to Pro</option><option value='Max'>Upgrade to Max</option><option value='RESET'>Password reset</option></select></label><label>Valid for (days)<input id='ugD' type='number' min='1' max='90' value='7'></label><label>Signing passphrase<input id='ugP' type='password' autocomplete='off' placeholder='Kept by the owner'></label><button class='btn on' type='button' id='ugG'>Make code</button></div><p class='uper' id='ugEr' role='alert'></p><textarea id='ugO' rows='4' readonly hidden style='width:100%;margin-top:8px'></textarea><div class='ctl' style='justify-content:flex-start'><button class='chip' id='ugC' hidden>📋 Copy message for the student</button></div>"}
@@ -2206,5 +2223,5 @@ var u0=resume();
 if(u0){enter(u0)}else{showLogin()}
 })();
 </script>
-</body>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body>
 </html>
