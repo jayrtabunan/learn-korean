@@ -681,3 +681,17 @@ html:root .acl .acs,html:root .acl .asu{font-family:'DM Sans',sans-serif;letter-
 html:root .acl .ace.ok{color:#8ff0bf}
 html:root[data-theme="light"] .acl .ace.ok{color:#1d8a58}
 .agg:disabled{opacity:.7;cursor:wait;transform:none}
+
+/* ---- eye + password rules ---- */
+.pw{position:relative;display:block;width:100%;flex:1;min-width:0}
+.pw input{width:100%!important;box-sizing:border-box;padding-right:48px!important}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:rgba(255,255,255,.72);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0}
+.eye:hover{color:#fff;background:rgba(255,255,255,.12)}
+.upb .eye,html:root[data-theme="light"] .acl .eye{color:#5a7189}
+.upb .eye:hover,html:root[data-theme="light"] .acl .eye:hover{color:#1f66a8;background:rgba(47,123,192,.12)}
+.upr .pw{flex:1;min-width:200px}
+.pwr{list-style:none;margin:4px 0 2px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font:500 12px/1.4 'DM Sans',sans-serif;text-align:left}
+.pwr li{color:rgba(225,234,255,.6)}.pwr li.y{color:#8ff0bf}
+.upb .pwr li{color:#6d8399}.upb .pwr li.y{color:#1d8a58}
+html:root[data-theme="light"] .acl .pwr li{color:#6d8399}html:root[data-theme="light"] .acl .pwr li.y{color:#1d8a58}
+@media(max-width:420px){.pwr{grid-template-columns:1fr}}
