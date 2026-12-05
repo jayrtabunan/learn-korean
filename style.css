@@ -780,11 +780,24 @@ nav button[aria-current=page]{box-shadow:inset 0 -3px 0 #f5b301}
 @media(min-width:981px){.top button,.top select{min-height:34px}}
 
 @media(min-width:981px){
- header.top nav{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);padding-right:56px!important;padding-bottom:10px!important;margin-bottom:0!important}
- header.top nav::-webkit-scrollbar{display:none}
- header.top nav button{flex:none!important;white-space:nowrap}
- header.top nav.atend{-webkit-mask-image:none;mask-image:none!important}
+ html body header.top{position:static!important}
+ html body header.top .brand{flex-wrap:nowrap!important;gap:14px;align-items:center;padding-bottom:12px}
+ html body header.top .brand>div:not(.tpick):not(.acct){flex:1 1 auto;min-width:0}
+ html body header.top .brand .sub{letter-spacing:.12em;max-width:360px}
+ html body header.top .tpick{flex:none;flex-wrap:nowrap;gap:6px;margin-left:auto}
+ html body header.top .acct{flex:none;flex-wrap:nowrap!important;gap:8px;margin-left:10px;justify-content:flex-end}
+ html body header.top .acct .an{max-width:130px}
+ html body header.top .acct .kclk-in{display:flex!important;white-space:nowrap}
+ html body header.top .acct .kclk-in .kd{display:block!important}
+ html body header.top nav{display:flex;flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding:0 0 12px!important;margin:0!important;gap:6px}
+ html body header.top nav button{flex:1 1 auto!important;white-space:nowrap;text-align:center;justify-content:center;padding-left:12px;padding-right:12px}
 }
+@media(min-width:981px) and (max-width:1399px){html body header.top .brand .sub,html body header.top .tpick .tl{display:none}}
+@media(min-width:981px) and (max-width:1120px){html body header.top .acct .ar{display:none}}
+/* emoji-only buttons (all sizes) */
+.tpick .tt2,.kth b{display:none!important}
+.tpick button,.kth{min-width:40px;padding-left:10px;padding-right:10px;font-size:17px;line-height:1}
+.kth span{font-size:17px}
 
 /* ===== sign-in effects + loading screen ===== */
 #accL .alw{position:relative;z-index:1}
@@ -844,3 +857,7 @@ html[data-theme=dark] .lfx .lg{color:#7dd3fc}
 @media(prefers-reduced-motion:reduce){.lfx .lg{display:none}#kLoad .r1{animation:none;stroke-dashoffset:120}#kLoad .ld-bar b{animation-duration:.01ms}}
 @media(max-width:640px){.kbarL{align-items:flex-start}.kbarL .kclk{flex-direction:column;align-items:flex-end;gap:0;padding:5px 12px;border-radius:14px;line-height:1.25}.kbarL .kclk .kd{display:block;font-size:12px}.kbarL .kclk .kt{min-width:0}}
 .qgo::-webkit-outer-spin-button,.qgo::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.qgo{-moz-appearance:textfield;appearance:textfield}
+
+/* desktop hero: full-bleed background, no lighter box */
+.hero{isolation:isolate;background:transparent!important}
+.hero::before{content:"";position:absolute;top:0;bottom:0;left:-100vmax;right:-100vmax;z-index:-1;background:radial-gradient(circle at calc(50% + 300px) 40%,#1c4368 0,transparent 420px),linear-gradient(115deg,#0b1e33,#102d4a 68%,#112a43)}
