@@ -1693,7 +1693,7 @@ function rng(str){str=String(str==null?"":str).trim().toLowerCase().replace(/\s*
  return function(n){for(var i=0;i<parts.length;i++)if(n>=parts[i][0]&&n<=parts[i][1])return true;return false}}
 function maxOf(str,cap){var f=rng(str),m=0;for(var n=1;n<=cap;n++)if(f(n))m=n;return m}
 function fullPol(){return {tabs:TABS.map(function(t){return t[0]}),lessons:"all",fc_levels:"all",fc_cats:"all",conv:"all",conv_eps:true,q:"all",n:"all",m:"all",u:"all"}}
-function polOf(u){if(u.super)return fullPol();var r=clone(DB.roles[u.role]||DB.roles.Basic);if(u.over){for(var k in u.over)r[k]=u.over[k]}return r}
+function polOf(u){if(u.super)return fullPol();var r=clone(DB.roles[u.role]||DB.roles.Basic);if(u.over){for(var k in u.over)r[k]=u.over[k]}r.tabs=(r.tabs||[]).filter(function(t){return t!=="users"});return r}
 var CU=null,P=null,F={};
 function setPolicy(){P=polOf(CU);
  F={lessons:rng(P.lessons),lv:rng(P.fc_levels),cat:rng(P.fc_cats),conv:rng(P.conv),q:maxOf(P.q,960),n:maxOf(P.n,960),m:rng(P.m),u:rng(P.u)}}
@@ -1866,7 +1866,7 @@ function upgradeModal(what,tab){
       "<div class='upr'>"+(cf.paymongo?"<button type='button' class='hbtn p' id='upPm'>💳 Card · GCash · Maya · GrabPay — $"+us+"</button>":"")+(cf.paypal?"<button type='button' class='hbtn p' id='upPp'>🅿 PayPal — $"+us+"</button>":"")+Object.keys(cf.manual||{}).map(function(k){return "<button type='button' class='hbtn p' data-mn='"+k+"'>"+(k==='gcash'?"📱 GCash":"📱 Maya")+" — $"+us+"</button>"}).join("")+"</div><div id='upMan'></div><p class='upm2'>"+((cf.paymongo||(cf.manual&&Object.keys(cf.manual).length))?"GCash, Maya and card payments are processed in Philippine pesos (₱"+ph+"), and you see that amount before you pay. ":"")+"You will be taken to a secure payment page. Your plan unlocks by itself as soon as the payment is confirmed. We never see your card details.</p><p class='upe2 uper' id='upPe' role='alert'></p>"+reqBox();
      function go(prov,btn){var er=$("upPe");er.textContent="";btn.disabled=true;var t0=btn.textContent;btn.textContent="Opening secure payment…";
       rcall("checkout",{t:curTok(),plan:sel,provider:prov}).then(function(r){if(!r.ok){btn.disabled=false;btn.textContent=t0;if(r.auth){dl("kacc_s");location.reload();return}er.textContent=r.err||"Could not start the payment.";return}
-       try{localStorage.setItem("kpay",JSON.stringify({ref:r.ref,at:Date.now()}))}catch(e){}location.href=r.url}).catch(function(){btn.disabled=false;btn.textContent=t0;er.textContent="Could not reach the server. Please try again."})}
+       try{localStorage.setItem("kpay",JSON.stringify({ref:r.ref,url:r.url,at:Date.now()}))}catch(e){}location.href=r.url}).catch(function(){btn.disabled=false;btn.textContent=t0;er.textContent="Could not reach the server. Please try again."})}
      if($("upPm"))$("upPm").onclick=function(){go("paymongo",this)};if($("upPp"))$("upPp").onclick=function(){go("paypal",this)};
      s1.querySelectorAll("[data-mn]").forEach(function(b){b.onclick=function(){var k=b.dataset.mn,m=cf.manual[k],nm=k==="gcash"?"GCash":"Maya",box=$("upMan"),er=$("upPe");er.textContent="";
       box.innerHTML="<div class='upmn'><p class='upn'>Pay by "+nm+"</p><ol><li>Open "+nm+" and send exactly <b>₱"+ph+"</b> (about $"+us+") to <b>"+esc(m.name||"")+"</b> · <b>"+esc(m.number)+"</b>.</li><li>Type the reference number from your receipt below.</li><li>The administrator checks it and unlocks "+esc(sel)+" for life, usually within a day.</li></ol><div class='upr'><input id='upRef' type='text' placeholder='Reference number' autocomplete='off' maxlength='40'><button type='button' class='hbtn p' id='upMs'>Submit payment</button></div></div>";
@@ -1963,13 +1963,49 @@ function forgotModal(prefill){
 // ---------- enforce
 function toast(m){var d=document.createElement("div");d.className="ktoast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.classList.add("out")},4200);setTimeout(function(){d.remove()},4800)}
 
+
+
+// ---------- compact menu on phones and tablets (auto-hides)
+function menuInit(){
+ if($("kMenu"))return;var br=document.querySelector(".brand"),top=document.querySelector(".top");if(!br||!top)return;
+ var b=document.createElement("button");b.id="kMenu";b.type="button";b.className="kmenu";b.setAttribute("aria-expanded","false");b.textContent="☰ Menu";
+ br.insertBefore(b,br.querySelector(".tpick")||$("accA"));
+ var y0=0;
+ function set(o){top.classList.toggle("mopen",o);b.setAttribute("aria-expanded",o?"true":"false");b.textContent=o?"✕ Close":"☰ Menu";if(o)y0=window.scrollY||0}
+ b.onclick=function(e){e.stopPropagation();set(!top.classList.contains("mopen"))};
+ document.addEventListener("click",function(e){if(top.classList.contains("mopen")&&!top.contains(e.target))set(false)});
+ var nv=top.querySelector("nav");if(nv)nv.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button"))set(false)});
+ top.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#accU,#accO"))set(false)});
+ addEventListener("scroll",function(){if(top.classList.contains("mopen")&&Math.abs((window.scrollY||0)-y0)>50)set(false)},{passive:true});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&top.classList.contains("mopen"))set(false)})}
+// ---------- snow effect (on/off, remembered)
+var SNOW=(function(){
+ var S={on:false,cv:null,cx:null,fl:[],raf:0,w:0,h:0,t:0},
+ reduced=false;try{reduced=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+ function pref(){var v=gl("ksnow");return v==="1"?true:v==="0"?false:!reduced}
+ function mk(init){return {x:Math.random()*S.w,y:init?Math.random()*S.h:-10,r:.8+Math.random()*1.5,v:.35+Math.random()*.7,d:Math.random()*Math.PI*2,s:.004+Math.random()*.01}}
+ function size(){if(!S.cv)return;S.w=S.cv.width=innerWidth;S.h=S.cv.height=innerHeight;var n=Math.max(14,Math.min(34,Math.round(S.w/42)));while(S.fl.length<n)S.fl.push(mk(true));S.fl.length=n}
+ function color(){return document.documentElement.getAttribute("data-theme")==="light"?"rgba(110,150,205,.8)":"rgba(255,255,255,.8)"}
+ function frame(){if(!S.on){return}
+  if(document.hidden){S.raf=requestAnimationFrame(frame);return}
+  var c=S.cx;c.clearRect(0,0,S.w,S.h);c.fillStyle=color();c.beginPath();
+  for(var i=0;i<S.fl.length;i++){var f=S.fl[i];f.d+=f.s*16;f.x+=Math.sin(f.d)*.5;f.y+=f.v;if(f.y>S.h+8||f.x<-10||f.x>S.w+10){S.fl[i]=mk(false);continue}c.moveTo(f.x+f.r,f.y);c.arc(f.x,f.y,f.r,0,6.2832)}
+  c.fill();S.raf=requestAnimationFrame(frame)}
+ S.sync=function(){var b=document.getElementById("snowT");if(b){b.textContent=S.on?"❄ Snow: on":"❄ Snow: off";b.setAttribute("aria-pressed",S.on?"true":"false");b.title=S.on?"Turn snow off":"Turn snow on"}};
+ S.set=function(on,keep){S.on=!!on;if(!keep)sl("ksnow",on?"1":"0");
+  if(S.on){if(!S.cv){var cv=document.createElement("canvas");cv.id="snowC";cv.setAttribute("aria-hidden","true");cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40";document.body.appendChild(cv);S.cv=cv;S.cx=cv.getContext("2d");addEventListener("resize",size)}S.cv.style.display="";size();cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(frame)}
+  else{cancelAnimationFrame(S.raf);if(S.cv){S.cx.clearRect(0,0,S.w,S.h);S.cv.style.display="none"}}
+  S.sync()};
+ S.init=function(){S.set(pref(),true)};
+ return S})();
 // ---------- payment return (after PayMongo / PayPal)
 function payReturn(){
  var ref="",cancel=false;try{var q=new URLSearchParams(location.search);ref=q.get("paid")||"";cancel=q.get("cancel")==="1";
   if(ref||cancel||q.get("token")){q.delete("paid");q.delete("cancel");q.delete("token");q.delete("PayerID");var qs=q.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash)}}catch(e){}
  var st=null;try{st=JSON.parse(localStorage.getItem("kpay")||"null")}catch(e){}
- if(!ref&&st&&Date.now()-st.at<864e5&&!cancel)ref=st.ref;
- if(cancel){try{localStorage.removeItem("kpay")}catch(e){}toast("Payment cancelled. You were not charged.");return}
+ if(st&&Date.now()-st.at>72e5){try{localStorage.removeItem("kpay")}catch(e){}st=null}
+ if(cancel){if(st)rcall("cancelpay",{t:curTok(),ref:st.ref}).catch(function(){});try{localStorage.removeItem("kpay")}catch(e){}toast("Payment cancelled. You were not charged.");setTimeout(function(){upgradeModal()},400);return}
+ if(!ref){if(st&&st.url)payGuard(st);return}
  if(!ref||window.__paying)return;window.__paying=1;
  var o=document.createElement("div");o.className="upm";
  function box(h){o.innerHTML="<div class='upb' role='dialog' aria-modal='true'><div class='upok'>"+h+"</div></div>"}
@@ -1987,6 +2023,20 @@ function payReturn(){
    if(tries<14){setTimeout(tick,3000)}else fail("The payment is still pending.",true)
   }).catch(function(){if(tries<14)setTimeout(tick,3000);else fail("Could not reach the server.",true)})}
  tick()}
+
+// ---------- unfinished payment guard (back button / closed payment page)
+function payGuard(st){
+ if(window.__guard||!CU)return;window.__guard=1;
+ var o=document.createElement("div");o.className="upm";
+ function clear(){try{localStorage.removeItem("kpay")}catch(e){}window.__guard=0;o.remove()}
+ o.innerHTML="<div class='upb' role='alertdialog' aria-modal='true' aria-label='Unfinished payment'><div class='upok'><div class='upe'>⚠️</div><h3>Cancel your payment?</h3><p class='upl'>You left the payment page before it finished. If you cancel, you will not be charged and you go back to the upgrade window.</p>"+
+  "<div class='upr' style='justify-content:center;flex-wrap:wrap'><button class='hbtn p' id='pgKeep' type='button'>No, continue payment</button><button class='hbtn s' id='pgCancel' type='button'>Yes, cancel payment</button></div><p class='upm2' style='margin-top:12px'>Already paid? <a href='#' id='pgPaid'>Check my payment</a></p><p class='uper' id='pgEr' role='alert'></p></div></div>";
+ document.body.appendChild(o);
+ $("pgKeep").onclick=function(){window.__guard=0;o.remove();location.href=st.url};
+ $("pgCancel").onclick=function(){var b=this;b.disabled=true;rcall("cancelpay",{t:curTok(),ref:st.ref}).then(function(){clear();toast("Payment cancelled. You were not charged.");upgradeModal()}).catch(function(){b.disabled=false;$("pgEr").textContent="Could not reach the server. Please try again."})};
+ $("pgPaid").onclick=function(e){e.preventDefault();clear();var q=location.pathname+"?paid="+encodeURIComponent(st.ref);history.replaceState(null,"",q);payReturn()};
+}
+window.addEventListener("pageshow",function(e){if(e.persisted&&CU&&remote()){var st=null;try{st=JSON.parse(localStorage.getItem("kpay")||"null")}catch(x){}if(st&&st.url&&Date.now()-st.at<72e5)payGuard(st)}});
 function refresh(){
  if(!remote()||!CU)return;var t=curTok();if(!t)return;
  rcall("me",{t:t}).then(function(r){
@@ -1999,12 +2049,12 @@ function refresh(){
 var W0=null,obs=[],raf=0;
 function enter(u){
  CU=u;setPolicy();var L=$("accL");if(L)L.hidden=true;document.documentElement.classList.remove("acc-locked");
- acct();navLock();usersTab();filterCards();marks();watch();renderHome();
+ acct();menuInit();SNOW.init();navLock();usersTab();filterCards();marks();watch();renderHome();
  if(remote()){payReturn();refresh();if(!window.__kr){window.__kr=setInterval(refresh,45000);document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()})}}
  var hb=document.querySelector('nav button[data-t="h"]');if(hb){hb.dataset.acc="1";hb.click();delete hb.dataset.acc}
  window.scrollTo(0,0)}
 function acct(){var a=$("accA");if(!a){a=document.createElement("div");a.id="accA";a.className="acct";var tp=document.querySelector(".tpick"),br=document.querySelector(".brand");if(tp&&tp.parentNode)tp.parentNode.insertBefore(a,tp.nextSibling);else if(br)br.appendChild(a)}
- a.innerHTML="<span class='an'>"+esc(CU.name||CU.email)+"</span><span class='ar'>"+(CU.super?"Super Admin":esc(CU.role))+"</span><button type='button' class='upg-in' id='accU'"+((CU.super||CU.role==="Max")?" hidden":"")+">⬆ Upgrade</button><span class='kclk kclk-in'></span><button type='button' class='kth kth-in' id='kthA'></button><button type='button' id='accO'>Sign out</button>";$("accO").onclick=logout;var au=$("accU");if(au)au.onclick=function(){upgradeModal()};var ta=$("kthA");if(ta){ta.onclick=function(){KTHEME.set(KTHEME.cur()==="dark"?"light":"dark")};KTHEME.sync();KTHEME.clock()}}
+ a.innerHTML="<span class='an'>"+esc(CU.name||CU.email)+"</span><span class='ar'>"+(CU.super?"Super Admin":esc(CU.role))+"</span><button type='button' class='upg-in' id='accU'"+((CU.super||CU.role==="Max")?" hidden":"")+">⬆ Upgrade</button><span class='kclk kclk-in'></span><button type='button' class='kth kth-in' id='kthA'></button><button type='button' class='kth-in snow-b' id='snowT' aria-pressed='false'></button><button type='button' id='accO'>Sign out</button>";$("accO").onclick=logout;var au=$("accU");if(au)au.onclick=function(){upgradeModal()};var sb=$("snowT");if(sb){sb.onclick=function(){SNOW.set(!SNOW.on)};SNOW.sync()}var ta=$("kthA");if(ta){ta.onclick=function(){KTHEME.set(KTHEME.cur()==="dark"?"light":"dark")};KTHEME.sync();KTHEME.clock()}}
 function navLock(){document.querySelectorAll("nav button[data-t]").forEach(function(b){var t=b.dataset.t;if(t==="users")return;var ok=tabOK(t);b.classList.toggle("tlock",!ok);b.setAttribute("aria-disabled",ok?"false":"true")})}
 function filterCards(){
  if(typeof W==="undefined")return;if(!W0)W0=W.slice();
@@ -2046,7 +2096,7 @@ function grpEd(pre,key,title,names,val,total){var f=rng(val);
 function tabsEd(pre,p){
  var pr=["Basic","Pro","Max"].map(function(r){return "<button type='button' class='chip' data-preset='"+r+"'>"+r+" defaults</button>"}).join("");
  return "<div class='pe' data-pre='"+pre+"'><p class='pet'>Quick set <span class='gq'>"+pr+"<button type='button' class='chip' data-preset='ALL'>Unlock everything</button><button type='button' class='chip' data-preset='NONE'>Lock everything</button></span></p>"+
- "<p class='pet'>Tabs <span class='gq'><button type='button' class='chip' data-tabs='1'>Select all</button><button type='button' class='chip' data-tabs=''>Clear</button></span></p><div class='pt'>"+TABS.map(function(t){return "<label><input type='checkbox' data-k='"+pre+"tab' value='"+t[0]+"'"+(p.tabs.indexOf(t[0])>-1?" checked":"")+"> "+esc(t[1])+"</label>"}).join("")+"</div>"+
+ "<p class='pet'>Tabs <span class='gq'><button type='button' class='chip' data-tabs='1'>Select all</button><button type='button' class='chip' data-tabs=''>Clear</button></span></p><div class='pt'>"+TABS.map(function(t){return "<label><input type='checkbox' data-k='"+pre+"tab' value='"+t[0]+"'"+(p.tabs.indexOf(t[0])>-1?" checked":"")+"> "+esc(t[1])+"</label>"}).join("")+"<label class='sao' title='Only super admins can open the Users tab. This cannot be given to any plan.'><input type='checkbox' disabled> 👥 Users (manage accounts) <span class='mu'>🔒 Super admin only, never in Basic, Pro or Max</span></label></div>"+
  grpEd(pre,"fc_levels","Flashcard levels",lvNames(),p.fc_levels,10)+
  "<details class='gd'><summary>Flashcard categories <span class='gs' data-sum='"+pre+"fc_cats'></span></summary>"+grpEd(pre,"fc_cats","Categories",catNames(),p.fc_cats,20)+"</details>"+
  "<p class='pet'>Limits <span class='mu'>(type a range like 1-15 or 1,3,5-9)</span></p><div class='pg2'>"+[["lessons","Lessons","1-55","1-55"],["conv","Conversation topics","1-50","1-50"],["q","Reading questions","1-480","1-480"],["n","Listening questions","1-480","1-480"],["m","CBT mock tests","1-30","1-30"],["u","UBT mock tests","1-30","1-30"]].map(function(f){return "<label>"+f[1]+"<input type='text' data-k='"+pre+f[0]+"' value='"+esc(p[f[0]])+"' placeholder='"+f[2]+" or all'><span class='gq'><button type='button' class='chip' data-gset='"+pre+f[0]+"' data-v='all'>All</button><button type='button' class='chip' data-gset='"+pre+f[0]+"' data-v=''>None</button><button type='button' class='chip' data-gset='"+pre+f[0]+"' data-v='"+f[3].replace(/^1-/,"1-").split("-")[0]+"'>1 only</button></span></label>"}).join("")+
@@ -2084,7 +2134,7 @@ function drawUsers(){
  h+="<h4 class='mh'>Users ("+DB.users.length+")</h4><div class='tw'><table class='ut'><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Access</th><th>Status</th><th></th></tr></thead><tbody>"+
  DB.users.map(function(u,i){return "<tr><td>"+esc(u.name)+"</td><td>"+esc(u.email)+"</td><td>"+(u.super?"<span class='bd sa'>SUPER ADMIN</span>":"<span class='bd'>"+esc(u.role)+(u.over?" +custom":"")+"</span>"+(u.until&&u.role!=="Basic"?"<br><small class='mu'>until "+fmtD(u.until)+"</small>":""))+"</td><td>"+accStrip(u)+"</td><td>"+(u.active?"Active":"Off")+"</td><td class='ua'>"+((u.super&&!isSup())?"<span class='mu'>🔒 Protected</span>":"<button class='chip' data-e='"+i+"'>Edit</button>")+"</td></tr>"}).join("")+"</tbody></table></div>";
  h+="<h4 class='mh'>Add a user</h4><form class='uf' id='uAdd'><label>Name<input id='uaN' type='text' required></label><label>Email<input id='uaE' type='email' required></label><label>Password (8+, A-z, 0-9, symbol)<input id='uaP' type='text' minlength='8' required autocomplete='off'></label><label>Role<select id='uaR' class='sel'>"+ROLES.map(function(r){return "<option>"+r+"</option>"}).join("")+"</select></label>"+(isSup()?"<label class='pc'><input id='uaS' type='checkbox'> Super admin (all tabs incl. Users, protected)</label>":"")+"<button class='btn on' type='submit'>Add user</button></form>";
- if(isSup()&&remote())h+=reqPanel();
+ if(isSup()&&remote())h+=reqPanel()+pricePanel();
  if(isSup()&&!remote()){h+="<h4 class='mh'>Upgrade &amp; password reset codes</h4><p class='mu'>Make a code that upgrades one student to Pro or Max, or lets them set a new password, on any device. Send it to them; they paste it under <b>Upgrade → Have an upgrade code</b>. A code only works for the email it was made for, and stops working after the days you choose.</p><div class='uf' id='ugF'><label>Student email<input id='ugE' type='email' list='ugL' placeholder='student@example.com'><datalist id='ugL'>"+DB.users.filter(function(x){return !x.super}).map(function(x){return "<option value='"+esc(x.email)+"'>"}).join("")+"</datalist></label><label>Plan<select id='ugR' class='sel'><option value='Pro'>Upgrade to Pro</option><option value='Max'>Upgrade to Max</option><option value='RESET'>Password reset</option></select></label><label>Valid for (days)<input id='ugD' type='number' min='1' max='90' value='7'></label><label>Signing passphrase<input id='ugP' type='password' autocomplete='off' placeholder='Kept by the owner'></label><button class='btn on' type='button' id='ugG'>Make code</button></div><p class='uper' id='ugEr' role='alert'></p><textarea id='ugO' rows='4' readonly hidden style='width:100%;margin-top:8px'></textarea><div class='ctl' style='justify-content:flex-start'><button class='chip' id='ugC' hidden>📋 Copy message for the student</button></div>"}
  if(editing!==null&&DB.users[editing]){var u=DB.users[editing],pol=polOf(u);
   h+="<div class='ued'><h4 class='mh'>Edit: "+esc(u.email)+"</h4><div class='uf'><label>Name<input id='ueN' type='text' value='"+esc(u.name)+"'></label><label>Email<input id='ueE' type='email' value='"+esc(u.email)+"'></label><label>New password (leave blank to keep)<input id='ueP' type='text' autocomplete='off' placeholder='min 8 characters'></label><label>Role<select id='ueR' class='sel'>"+ROLES.map(function(r){return "<option"+(r===u.role?" selected":"")+">"+r+"</option>"}).join("")+"</select></label>"+(isSup()?"<label class='pc'><input id='ueSA' type='checkbox'"+(u.super?" checked":"")+"> Super admin</label>":"")+"<label class='pc'><input id='ueS' type='checkbox'"+(u.active?" checked":"")+"> Account active</label><label class='pc'><input id='ueC' type='checkbox'"+(u.over?" checked":"")+"> Custom access for this user (overrides the role)</label></div><div id='ueX'"+(u.over?"":" hidden")+">"+tabsEd("u_",pol)+"</div><div class='ctl' style='justify-content:flex-start;margin-top:12px'><button class='btn on' id='ueSv'>Save user</button><button class='chip' id='ueCn'>Cancel</button><button class='chip' id='ueDl'>Delete user</button></div></div>"}
@@ -2094,7 +2144,7 @@ function drawUsers(){
  h+="<h4 class='mh'>Back up &amp; publish</h4><div class='ctl' style='justify-content:flex-start;flex-wrap:wrap'><button class='btn on' id='xEx'>⬇ Export users (.json)</button><button class='chip' id='xCp'>📋 Copy JSON</button></div><textarea id='xOut' rows='5' readonly hidden style='width:100%;margin-top:10px'></textarea><label class='uf' style='display:block;margin-top:10px'>Import users JSON<textarea id='xIm' rows='4' placeholder='Paste exported JSON here'></textarea></label><button class='chip' id='xIb'>Import</button>"+
  "<p class='mu' style='margin-top:12px'>Passwords are stored only as salted hashes. This sign-in is a convenience gate: the lessons are inside the page itself, so it keeps casual users out but is not bank-level security.</p>";
  S.innerHTML=h;bindUsers(S);edBind(S)}
-var REQS=[];
+var REQS=[],PRICEV=null;
 function pullUsers(){
  if(!remote()||!isSup())return Promise.resolve();
  return rcall("users",{t:curTok()}).then(function(r){
@@ -2103,16 +2153,20 @@ function pullUsers(){
    u.email=su.email;u.name=su.name;u.role=su.role;u.active=su.active!==false;u.super=!!su.super;u.admin=!!su.super;u.over=su.over||null;u.reg=su.reg||u.reg;u.until=su.until||0;
    if(!u.hash||u.hash.length<40||u.hash.slice(0,20)!==su.tag){u.hash=su.tag;u.salt=""}});
   DB.users=DB.users.filter(function(u){return have[u.email.toLowerCase()]});
-  if(r.roles)DB.roles=r.roles;REQS=r.requests||[];save();drawUsers()}).catch(function(){})}
+  if(r.roles)DB.roles=r.roles;REQS=r.requests||[];PRICEV=r.prices||PRICEV;save();drawUsers()}).catch(function(){})}
 function pushUsers(list,rolesToo){
  if(!remote()||!isSup())return Promise.resolve();
  var us=list.map(function(x){var o=x.u,p={email:o.email,old:x.old,name:o.name,role:o.role,active:o.active,super:!!o.super,over:o.over||null};if(o.hash&&o.hash.length>=40&&o.salt){p.salt=o.salt;p.hash=o.hash}return p});
  return rcall("adminSet",{t:curTok(),users:us,roles:rolesToo?DB.roles:undefined}).then(function(r){if(!r.ok)note=r.err||"Sheet sync failed.";return r}).catch(function(){note="Saved here, but the sheet could not be reached. Try again."})}
+function pricePanel(){var p=PRICEV||{Pro:{PHP:599,USD:9.99},Max:{PHP:799,USD:13.49}};
+ function f(pl,c,l){return "<label>"+l+"<input type='number' min='0.01' step='0.01' data-pr='"+pl+"."+c+"' value='"+esc(p[pl][c])+"'></label>"}
+ return "<h4 class='mh'>Plan prices (lifetime)</h4><p class='mu'>Change what students pay. The new price applies to the next payment straight away. Peso prices are for GCash, Maya and cards; dollar prices are for PayPal.</p><div class='uf prc'>"+f("Pro","PHP","Pro price (₱)")+f("Pro","USD","Pro price ($)")+f("Max","PHP","Max price (₱)")+f("Max","USD","Max price ($)")+"<button class='btn on' id='prSave' type='button'>Save prices</button></div><p class='uper' id='prEr' role='status'></p>"}
 function reqPanel(){
  return "<h4 class='mh'>Upgrade requests ("+REQS.length+")</h4>"+(REQS.length?"<div class='tw'><table class='ut'><thead><tr><th>Student</th><th>Email</th><th>From</th><th>Wants</th><th>Payment</th><th></th></tr></thead><tbody>"+REQS.map(function(q){return "<tr><td>"+esc(q.name)+"</td><td>"+esc(q.email)+"</td><td>"+esc(q.from)+"</td><td><span class='bd'>"+esc(q.plan)+"</span></td><td>"+esc(q.note||"—")+"</td><td class='ua'><button class='chip' data-rq='"+esc(q.id)+"' data-ap='1'>✓ Approve</button> <button class='chip' data-rq='"+esc(q.id)+"' data-ap='0'>Decline</button></td></tr>"}).join("")+"</tbody></table></div>":"<p class='mu'>No pending requests.</p>")+"<div class='ctl' style='justify-content:flex-start'><button class='chip' id='uSync'>↻ Sync from sheet</button></div>"}
 function flash(m){note=m;drawUsers()}
 function bindUsers(S){
  S.querySelectorAll("[data-rq]").forEach(function(b){b.onclick=function(){b.disabled=true;var ap=b.dataset.ap==="1";rcall("decide",{t:curTok(),id:b.dataset.rq,approve:ap}).then(function(r){note=r.ok?(ap?"Approved. The student is upgraded and emailed.":"Declined."):(r.err||"Could not save.");return pullUsers()})}});
+ var prs=$("prSave");if(prs)prs.onclick=function(){var pr={Pro:{},Max:{}};S.querySelectorAll("[data-pr]").forEach(function(i){var k=i.dataset.pr.split(".");pr[k[0]][k[1]]=parseFloat(i.value)});var er=$("prEr");er.textContent="";prs.disabled=true;rcall("setPrices",{t:curTok(),prices:pr}).then(function(r){prs.disabled=false;if(r.ok){PRICEV=r.prices;PAYCFG=null;er.textContent="Saved. New payments use these prices.";er.style.color="#16a34a"}else{er.textContent=r.err||"Could not save.";er.style.color="#dc2626"}}).catch(function(){prs.disabled=false;er.textContent="Could not reach the server.";er.style.color="#dc2626"})};
  var usy=$("uSync");if(usy)usy.onclick=function(){note="";pullUsers()};
  S.querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){editing=+b.dataset.e;drawUsers();var e=S.querySelector(".ued");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}});
  var ug=$("ugG");if(ug)ug.onclick=function(){var er=$("ugEr"),em=$("ugE").value.trim().toLowerCase(),d=Math.max(1,Math.min(90,+$("ugD").value||7)),pw=$("ugP").value;er.textContent="";
