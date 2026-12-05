@@ -1728,6 +1728,7 @@ function adopt(r,salt,full){
  if(r.roles)DB.roles=r.roles;
  save();return u}
 function doLogin(){
+ var er0=$("aEr");if(er0)er0.classList.remove("ok");
  if(!remote())return doLoginLocal();
  var em=$("aEm").value.trim().toLowerCase(),pw=$("aPw").value,er=$("aEr"),go=$("aGo");er.textContent="";go.disabled=true;
  rcall("salt",{email:em}).then(function(r){return hash(pw,r.salt).then(function(h){return rcall("login",{email:em,hash:h}).then(function(r2){return [r2,r.salt,h]})})})
@@ -1858,13 +1859,14 @@ function upgradeModal(what,tab){
 function startSession(u,remember,t){var tok=JSON.stringify({e:u.email,h:u.hash.slice(0,20),t:t||""});if(remember)sl(SES,tok);else ss(SES,tok);enter(u)}
 function loadGsi(){return new Promise(function(res,rej){if(window.google&&google.accounts&&google.accounts.oauth2)return res();var sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.onload=function(){res()};sc.onerror=function(){rej(new Error("Could not reach Google. Please check your connection."))};document.head.appendChild(sc)})}
 function gSign(){
- var er=$("aEr"),cfg=window.KCONFIG||{},id=cfg.googleClientId;er.textContent="";
+ var er=$("aEr"),cfg=window.KCONFIG||{},id=cfg.googleClientId,gb=$("aGg");er.textContent="";er.classList.remove("ok");
  if(!id){er.textContent="Google sign-in is not set up yet. Please use your email and password.";return}
- function fail(m){er.textContent=m}
+ function say(m,ok){er.textContent=m;er.classList.toggle("ok",!!ok)}
+ function fail(m){say(m,false);if(gb)gb.disabled=false}
  loadGsi().then(function(){
   var tc=google.accounts.oauth2.initTokenClient({client_id:id,scope:"openid email profile",callback:function(r){
    if(!r||!r.access_token)return fail("Google sign-in was cancelled.");
-   if(remote()){rcall("google",{at:r.access_token}).then(function(x){if(!x.ok)return fail(x.err||"Google sign-in failed.");var u=adopt(x,"",null);startSession(u,true,x.token)}).catch(function(){fail("Could not reach the server. Please try again.")});return}
+   if(remote()){say("Checking your account…",true);if(gb)gb.disabled=true;rcall("google",{at:r.access_token}).then(function(x){if(!x.ok)return fail(x.err||"Google sign-in failed.");var u=adopt(x,"",null);startSession(u,true,x.token);if(x.created)setTimeout(function(){toast("🎉 Welcome! Your free Basic account was created.")},900)}).catch(function(){fail("Could not reach the server. Please try again.")});return}
    fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+r.access_token}}).then(function(x){return x.json()}).then(function(i){
     var em=String(i.email||"").toLowerCase();
     if(!i.email_verified||!/@(gmail|googlemail)\.com$/.test(em))return fail("Please use a Gmail account.");
@@ -1890,6 +1892,11 @@ function applyReset(email,code,pw){
    if(!u){u={email:email,name:email.split("@")[0],role:"Basic",admin:false,active:true,salt:salt,hash:h,over:null,reg:Date.now()};var r=regs();r.push(u);sl(RKEY,JSON.stringify(r));DB.users.push(u)}
    else{u.salt=salt;u.hash=h;u.active=true}
    var l=usedList();l.push(p.n);sl(USED,JSON.stringify(l.slice(-50)));save();return u})})}
+function resetDone(o,em){
+ var bx=o.querySelector(".upb");
+ bx.innerHTML="<div class='upok'><div class='upe'>✅</div><h3>Password changed successfully!</h3><p class='upl'>Taking you back to sign in…</p><button class='hbtn p' id='fgBk' type='button'>Sign in now</button></div>";
+ var done=false,go=function(){if(done)return;done=true;o.remove();var e=$("aEm"),p=$("aPw"),er=$("aEr");if(e)e.value=em;if(p){p.value="";p.focus()}if(er){er.textContent="✓ Password changed. Please sign in with your new password.";er.classList.add("ok")}};
+ $("fgBk").onclick=go;setTimeout(go,2500)}
 function forgotRemote(prefill){
  var old=document.querySelector(".upm");if(old)old.remove();
  var o=document.createElement("div");o.className="upm";
@@ -1904,7 +1911,7 @@ function forgotRemote(prefill){
   if(!em||!$("fgC").value.trim()){er.textContent="Enter your Gmail and the code.";return}
   if(pw.length<8||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)){er.textContent="New password needs at least 8 characters with letters and numbers.";return}
   b.disabled=true;var salt=newSalt();
-  hash(pw,salt).then(function(h){return rcall("reset",{email:em,code:$("fgC").value.trim(),salt:salt,hash:h}).then(function(r){b.disabled=false;if(!r.ok){er.textContent=r.err||"That did not work.";return}var u=adopt(r,salt,h);o.remove();startSession(u,true,r.token)})}).catch(function(){b.disabled=false;er.textContent="Could not reach the server. Please try again."})}}
+  hash(pw,salt).then(function(h){return rcall("reset",{email:em,code:$("fgC").value.trim(),salt:salt,hash:h}).then(function(r){b.disabled=false;if(!r.ok){er.textContent=r.err||"That did not work.";return}resetDone(o,em)})}).catch(function(){b.disabled=false;er.textContent="Could not reach the server. Please try again."})}}
 function forgotModal(prefill){
  if(remote())return forgotRemote(prefill);
  var old=document.querySelector(".upm");if(old)old.remove();
@@ -1918,7 +1925,7 @@ function forgotModal(prefill){
  e.oninput=upd;upd();$("fgCp").onclick=function(){copyText(msg(),this)};
  o.querySelector(".upx").onclick=function(){o.remove()};o.onclick=function(ev){if(ev.target===o)o.remove()};
  $("fgGo").onclick=function(){var b=this,er=$("fgEr");er.textContent="";er.style.color="";b.disabled=true;
-  applyReset(e.value,$("fgC").value,$("fgP").value).then(function(u){b.disabled=false;o.remove();startSession(u,true)}).catch(function(x){b.disabled=false;er.textContent=x.message||"That did not work."})}}
+  applyReset(e.value,$("fgC").value,$("fgP").value).then(function(u){b.disabled=false;resetDone(o,u.email)}).catch(function(x){b.disabled=false;er.textContent=x.message||"That did not work."})}}
 // ---------- enforce
 function toast(m){var d=document.createElement("div");d.className="ktoast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.classList.add("out")},4200);setTimeout(function(){d.remove()},4800)}
 function refresh(){

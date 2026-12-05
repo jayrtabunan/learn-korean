@@ -677,3 +677,7 @@ html:root[data-theme="light"] .acl .alg2.alg3{color:#1f4f80;border-color:#9fbbd6
 html:root[data-theme="light"] .acl .ace{color:#c0362c}
 html:root .acl .acs,html:root .acl .asu{font-family:'DM Sans',sans-serif;letter-spacing:0;text-transform:none}
 .ktoast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f66a8;color:#fff;padding:13px 20px;border-radius:12px;z-index:3300;font:600 14px 'DM Sans',sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:opacity .5s;max-width:92vw;text-align:center}.ktoast.out{opacity:0}
+
+html:root .acl .ace.ok{color:#8ff0bf}
+html:root[data-theme="light"] .acl .ace.ok{color:#1d8a58}
+.agg:disabled{opacity:.7;cursor:wait;transform:none}
