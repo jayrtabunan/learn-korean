@@ -1686,7 +1686,7 @@ function hash(pw,saltB64){
   return crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(saltB64),iterations:ITER,hash:"SHA-256"},k,256)}).then(b64)}
 function newSalt(){return b64(crypto.getRandomValues(new Uint8Array(16)))}
 // ---------- ranges / policy
-function rng(str){str=String(str==null?"":str).trim().toLowerCase();
+function rng(str){str=String(str==null?"":str).trim().toLowerCase().replace(/\s*(?:–|—|−|~|\bto\b|-)\s*/g,"-");
  if(str==="all"||str==="*")return function(){return true};
  if(!str||str==="none")return function(){return false};
  var parts=str.split(/[,;\s]+/).filter(Boolean).map(function(p){var m=p.match(/^(\d+)\s*[-–]\s*(\d+)$/);if(m)return [+m[1],+m[2]];var n=parseInt(p,10);return isNaN(n)?null:[n,n]}).filter(Boolean);
@@ -1719,6 +1719,7 @@ function showLogin(msg){
  var bk=$("rBk");if(bk)bk.onclick=function(){$("accF").classList.remove("reg");$("aEm").focus()};
  var rg=$("rGo");if(rg){rg.onclick=doRegister;["rN","rE","rP","rC"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();doRegister()}}})}
 
+ if((window.KCONFIG||{}).googleClientId)loadGsi().catch(function(){});
  setTimeout(function(){var x=$("aEm");if(x)x.focus()},50)}
 function adopt(r,salt,full){
  var su=r.user,u=DB.users.filter(function(x){return x.email.toLowerCase()===su.email})[0];
@@ -1863,10 +1864,15 @@ function gSign(){
  if(!id){er.textContent="Google sign-in is not set up yet. Please use your email and password.";return}
  function say(m,ok){er.textContent=m;er.classList.toggle("ok",!!ok)}
  function fail(m){say(m,false);if(gb)gb.disabled=false}
- loadGsi().then(function(){
-  var tc=google.accounts.oauth2.initTokenClient({client_id:id,scope:"openid email profile",callback:function(r){
-   if(!r||!r.access_token)return fail("Google sign-in was cancelled.");
-   if(remote()){say("Checking your account…",true);if(gb)gb.disabled=true;rcall("google",{at:r.access_token}).then(function(x){if(!x.ok)return fail(x.err||"Google sign-in failed.");var u=adopt(x,"",null);startSession(u,true,x.token);if(x.created)setTimeout(function(){toast("🎉 Welcome! Your free Basic account was created.")},900)}).catch(function(){fail("Could not reach the server. Please try again.")});return}
+ if(!(window.google&&google.accounts&&google.accounts.oauth2)){
+  say("Loading Google…",true);
+  loadGsi().then(function(){say("Google is ready. Press “Sign in with Google” again.",true)}).catch(function(e){fail(e.message||"Could not reach Google.")});return}
+ var tc=google.accounts.oauth2.initTokenClient({client_id:id,scope:"openid email profile",
+  error_callback:function(e){var t=e&&e.type;fail(t==="popup_failed_to_open"?"Your browser blocked the Google window. Please allow pop-ups for this site and try again.":t==="popup_closed"?"The Google window was closed before finishing.":"Google sign-in failed. Please try again.")},
+  callback:function(r){
+   if(!r||r.error||!r.access_token)return fail(r&&r.error?"Google sign-in failed: "+(r.error_description||r.error):"Google sign-in was cancelled.");
+   if(remote()){say("Checking your account…",true);if(gb)gb.disabled=true;
+    rcall("google",{at:r.access_token}).then(function(x){if(!x.ok)return fail(x.err||"Google sign-in failed.");var u=adopt(x,"",null);startSession(u,true,x.token);if(x.created)setTimeout(function(){toast("🎉 Welcome! Your free Basic account was created.")},900)}).catch(function(){fail("Could not reach the sheet. Check that the Web app link in config.js is correct and deployed for Anyone.")});return}
    fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+r.access_token}}).then(function(x){return x.json()}).then(function(i){
     var em=String(i.email||"").toLowerCase();
     if(!i.email_verified||!/@(gmail|googlemail)\.com$/.test(em))return fail("Please use a Gmail account.");
@@ -1877,21 +1883,7 @@ function gSign(){
     var salt=newSalt(),rnd=b64(crypto.getRandomValues(new Uint8Array(24)));
     hash(rnd,salt).then(function(h){var nu={email:em,name:i.name||em.split("@")[0],role:"Basic",admin:false,active:true,salt:salt,hash:h,over:null,reg:Date.now(),google:true};var r2=regs();r2.push(nu);sl(RKEY,JSON.stringify(r2));DB.users.push(nu);save();startSession(nu,true)})
    }).catch(function(){fail("Google sign-in failed. Please try again.")})}});
-  tc.requestAccessToken()}).catch(function(e){fail(e.message||"Google sign-in failed.")})}
-function applyReset(email,code,pw){
- return verifyCode(code).then(function(p){
-  email=String(email||"").trim().toLowerCase();
-  if(p.r!=="RESET")throw new Error("That is not a password reset code.");
-  if(String(p.e||"").toLowerCase()!==email)throw new Error("This code was made for a different Gmail.");
-  if(!p.x||Date.now()>p.x)throw new Error("This code has expired. Please ask for a new one.");
-  if(usedList().indexOf(p.n)>-1)throw new Error("This code has already been used.");
-  if(pw.length<8||!/[A-Za-z]/.test(pw)||!/\d/.test(pw))throw new Error("New password needs at least 8 characters with letters and numbers.");
-  var salt=newSalt();
-  return hash(pw,salt).then(function(h){
-   var u=DB.users.filter(function(x){return x.email.toLowerCase()===email})[0];
-   if(!u){u={email:email,name:email.split("@")[0],role:"Basic",admin:false,active:true,salt:salt,hash:h,over:null,reg:Date.now()};var r=regs();r.push(u);sl(RKEY,JSON.stringify(r));DB.users.push(u)}
-   else{u.salt=salt;u.hash=h;u.active=true}
-   var l=usedList();l.push(p.n);sl(USED,JSON.stringify(l.slice(-50)));save();return u})})}
+ tc.requestAccessToken({prompt:"select_account"})}
 function resetDone(o,em){
  var bx=o.querySelector(".upb");
  bx.innerHTML="<div class='upok'><div class='upe'>✅</div><h3>Password changed successfully!</h3><p class='upl'>Taking you back to sign in…</p><button class='hbtn p' id='fgBk' type='button'>Sign in now</button></div>";
