@@ -861,3 +861,6 @@ html[data-theme=dark] .lfx .lg{color:#7dd3fc}
 /* desktop hero: full-bleed background, no lighter box */
 .hero{isolation:isolate;background:transparent!important}
 .hero::before{content:"";position:absolute;top:0;bottom:0;left:-100vmax;right:-100vmax;z-index:-1;background:radial-gradient(circle at calc(50% + 300px) 40%,#1c4368 0,transparent 420px),linear-gradient(115deg,#0b1e33,#102d4a 68%,#112a43)}
+#snowT{min-width:40px;font-size:17px;line-height:1;padding-left:10px;padding-right:10px}
+#snowT[aria-pressed="false"]{opacity:.5;filter:grayscale(1)}
+#kLoad{z-index:2147483000}

@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796483003";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796520360";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796483003"></script>
+<script src="config.js?v=1796520360"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learn Korean: Basic to Pro</title>
-<link rel="stylesheet" href="style.css?v=1796483003">
+<link rel="stylesheet" href="style.css?v=1796520360">
 </head>
 <body>
 <main>
@@ -173,6 +173,23 @@ function all(){var L=[];try{L=speechSynthesis.getVoices().filter(function(v){ret
 function pr(id){for(var i=0;i<PR.length;i++)if(PR[i].id===id)return PR[i];return PR[0]}
 function byName(n){var L=all();for(var i=0;i<L.length;i++)if(L[i].name===n)return L[i];return null}
 function best(g,wantLocal){var L=all().slice(),m=L.filter(function(v){return gen(v)===g});var pool=m.length?m:(g==="f"?L.filter(function(v){return gen(v)!=="m"}):L);if(!pool.length)pool=L;pool.sort(function(a,b){return(q(b)+(wantLocal&&b.localService?3:0))-(q(a)+(wantLocal&&a.localService?3:0))});return{v:pool[0]||null,real:m.length>0}}
+
+function kh(t){var a=5381,b=0;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a=((a*33)^c)>>>0;b=(Math.imul(b,31)+c)>>>0}return a.toString(36)+"-"+b.toString(36)}
+KV.key=kh;
+var AU={idx:null,cur:null};KV.AU=AU;
+try{fetch("voices/index.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.m&&j.f){AU.idx={m:new Set(j.m),f:new Set(j.f)};KV.paint()}}).catch(function(){})}catch(e){}
+if(window.speechSynthesis){
+ var _sp=speechSynthesis.speak.bind(speechSynthesis),_cn=speechSynthesis.cancel.bind(speechSynthesis);
+ function stopA(){if(AU.cur){var x=AU.cur;AU.cur=null;x.onended=x.onerror=null;try{x.pause()}catch(e){}}}
+ speechSynthesis.cancel=function(){stopA();return _cn()};
+ speechSynthesis.speak=function(u){
+  var g=u.__kg,k=g&&AU.idx?kh(u.text):"";
+  if(!k||!AU.idx[g].has(k))return _sp(u);
+  stopA();_cn();
+  var a=new Audio("voices/"+g+"/"+k+".mp3");AU.cur=a;a.preservesPitch=true;a.playbackRate=Math.max(.6,Math.min(1.4,u.rate||1));
+  function fb(){if(AU.cur!==a)return;AU.cur=null;AU.idx[g].delete(k);_sp(u)}
+  a.onerror=fb;a.onended=function(){if(AU.cur===a){AU.cur=null}if(u.onend)try{u.onend({})}catch(e){}};
+  var pr=a.play();if(pr&&pr.catch)pr.catch(fb);if(u.onstart)try{u.onstart({})}catch(e){}}}
 KV.profiles=PR;
 KV.cur=function(){var id=ls("kprof")||"";if(!id){var o=ls("kteacher");id=o==="m"?"m1":"f1"}return id};
 KV.resolve=function(id){
@@ -182,7 +199,7 @@ KV.resolve=function(id){
  return{v:b.v,p:pitch,r:p.r,g:p.g,real:b.real}};
 KV.apply=function(u,role){
  var id=role==="M"?(ls("kmale")||"m1"):role==="F"?(ls("kfemale")||"f1"):KV.cur();
- var R=KV.resolve(id);u.lang="ko-KR";if(R.v){try{u.voice=R.v}catch(e){}}
+ var R=KV.resolve(id);u.lang="ko-KR";u.__kg=R.g;if(R.v){try{u.voice=R.v}catch(e){}}
  var tone=role==="M"||role==="F"?1:pit;
  u.pitch=Math.max(.1,Math.min(2,R.p*tone));u.rate=Math.max(.3,Math.min(2,(u.rate||1)*R.r));return u};
 function sel(id){ls("kprof",id);var p=id.indexOf("v:")===0?null:pr(id),R=KV.resolve(id);if(p)ls(p.g==="m"?"kmale":"kfemale",id);else if(R.g)ls(R.g==="m"?"kmale":"kfemale",id);voice=R.v;KV.paint()}
@@ -191,8 +208,8 @@ KV.paint=function(){
  var id=KV.cur(),R=KV.resolve(id),vs=$("vsel");voice=R.v;
  if(vs){var h="<optgroup label='Teacher voices'>"+PR.map(function(p){return"<option value='"+p.id+"'>"+p.e+" "+p.n+"</option>"}).join("")+"</optgroup>";var L=all();if(L.length)h+="<optgroup label='Voices on this device'>"+L.map(function(v){return"<option value='v:"+v.name.replace(/'/g,"&#39;")+"'>🎙 "+v.name+(gen(v)==="m"?" ♂":gen(v)==="f"?" ♀":"")+"</option>"}).join("")+"</optgroup>";if(vs.dataset.h!==h){vs.innerHTML=h;vs.dataset.h=h}vs.value=id}
  document.querySelectorAll("[data-tv]").forEach(function(b){var on=R.g===b.dataset.tv;b.classList.toggle("act",on);b.setAttribute("aria-pressed",on)});
- var vi=$("vs");if(vi){vi.textContent=!window.speechSynthesis?"Speech is not supported in this browser.":!R.v?"No Korean voice found on this device. The browser default will be used.":"Voice: "+R.v.name+(R.p!==1?" · pitch "+R.p.toFixed(2):"")}
- var tp=$("vtip");if(tp){var real=all().some(function(v){return gen(v)==="m"});tp.style.display=real?"none":"block"}
+ var vi=$("vs");if(vi){vi.textContent=!window.speechSynthesis?"Speech is not supported in this browser.":!R.v?"No Korean voice found on this device. The browser default will be used.":(AU.idx?"Recorded "+(R.g==="m"?"male":"female")+" voice files are used where available. ":"")+"Device voice: "+R.v.name+(R.p!==1?" · pitch "+R.p.toFixed(2):"")}
+ var tp=$("vtip");if(tp){var real=all().some(function(v){return gen(v)==="m"});tp.style.display=(real||AU.idx)?"none":"block"}
 };
 KV.profile=function(g){var id=ls(g==="m"?"kmale":"kfemale")||(g==="m"?"m1":"f1");sel(id);return id};
 KV.test=function(){var id=KV.cur(),g=KV.resolve(id).g;say(g==="m"?"안녕하세요. 저는 한국어 선생님입니다. 만나서 반갑습니다.":"안녕하세요. 저는 한국어 선생님이에요. 만나서 반가워요.")};
@@ -1725,8 +1742,9 @@ function loader(){
  var d=document.createElement("div");d.id="kLoad";d.setAttribute("role","status");d.setAttribute("aria-live","polite");
  d.innerHTML="<div class='ld-bg'><i class='lb b1'></i><i class='lb b2'></i></div><div class='ld-in'><div class='ld-ring'><svg viewBox='0 0 120 120' aria-hidden='true'><circle class='r0' cx='60' cy='60' r='54'/><circle class='r1' cx='60' cy='60' r='54'/></svg>"+(src?"<img src='"+src+"' alt=''>":"")+"</div><div class='ld-k' aria-hidden='true'><span>한</span><span>국</span><span>어</span></div><p class='ld-t' id='ldT'>"+LOADMSG[0]+"</p><div class='ld-bar'><b></b></div></div>";
  document.body.appendChild(d);
- var n=0,iv=setInterval(function(){n=(n+1)%LOADMSG.length;var t=$("ldT");if(t)t.textContent=LOADMSG[n]},520);
- setTimeout(function(){clearInterval(iv);d.classList.add("out");setTimeout(function(){d.remove();window.__ld=0},520)},1700)}
+ var n=0;window.__ldI=setInterval(function(){n=(n+1)%LOADMSG.length;var t=$("ldT");if(t)t.textContent=LOADMSG[n]},520);
+ ldHide(25000)}
+function ldHide(ms){clearTimeout(window.__ldT);window.__ldT=setTimeout(function(){var d=$("kLoad");if(!d){window.__ld=0;return}clearInterval(window.__ldI);d.classList.add("out");setTimeout(function(){d.remove();window.__ld=0},520)},ms||0)}
 function showLogin(msg){
  document.documentElement.classList.add("acc-locked");
  var L=$("accL");if(!L){L=document.createElement("div");L.id="accL";document.body.appendChild(L)}
@@ -1753,23 +1771,23 @@ function adopt(r,salt,full){
 function doLogin(){
  var er0=$("aEr");if(er0)er0.classList.remove("ok");
  if(!remote())return doLoginLocal();
- var em=$("aEm").value.trim().toLowerCase(),pw=$("aPw").value,er=$("aEr"),go=$("aGo");er.textContent="";go.disabled=true;
+ var em=$("aEm").value.trim().toLowerCase(),pw=$("aPw").value,er=$("aEr"),go=$("aGo");er.textContent="";go.disabled=true;loader();
  rcall("salt",{email:em}).then(function(r){return hash(pw,r.salt).then(function(h){return rcall("login",{email:em,hash:h}).then(function(r2){return [r2,r.salt,h]})})})
- .then(function(x){var r2=x[0];go.disabled=false;if(!r2.ok){er.textContent=r2.err||"Sign-in failed.";return}var u=adopt(r2,x[1],x[2]);startSession(u,$("aRm").checked,r2.token)})
+ .then(function(x){var r2=x[0];go.disabled=false;if(!r2.ok){ldHide(0);er.textContent=r2.err||"Sign-in failed.";return}var u=adopt(r2,x[1],x[2]);startSession(u,$("aRm").checked,r2.token)})
  .catch(function(){go.disabled=false;doLoginLocal()})}
 function doLoginLocal(){
  var em=$("aEm").value.trim().toLowerCase(),pw=$("aPw").value,er=$("aEr"),go=$("aGo");
  if(Date.now()<until){er.textContent="Too many attempts. Please wait "+Math.ceil((until-Date.now())/1000)+" seconds.";return}
  var u=DB.users.filter(function(x){return x.email.toLowerCase()===em})[0];
- go.disabled=true;er.textContent="";
+ go.disabled=true;er.textContent="";loader();
  var p=u?hash(pw,u.salt):hash(pw,SEED.users[0].salt).then(function(){return null});
  p.then(function(h){
   go.disabled=false;
-  if(!u||h!==u.hash){fails++;if(fails>=5){until=Date.now()+30000;fails=0}er.textContent="Incorrect email or password.";return}
-  if(!u.active){er.textContent="This account is turned off. Please contact the administrator.";return}
+  if(!u||h!==u.hash){fails++;if(fails>=5){until=Date.now()+30000;fails=0}ldHide(0);er.textContent="Incorrect email or password.";return}
+  if(!u.active){ldHide(0);er.textContent="This account is turned off. Please contact the administrator.";return}
   fails=0;var tok=JSON.stringify({e:u.email,h:u.hash.slice(0,20)});
   if($("aRm").checked)sl(SES,tok);else ss(SES,tok);
-  enter(u)}).catch(function(e){go.disabled=false;er.textContent=e&&e.message==="nocrypto"?"This browser cannot sign you in (secure connection needed).":"Sign-in failed. Please try again."})}
+  enter(u)}).catch(function(e){go.disabled=false;ldHide(0);er.textContent=e&&e.message==="nocrypto"?"This browser cannot sign you in (secure connection needed).":"Sign-in failed. Please try again."})}
 function doRegister(){
  var er=$("rEr"),nm=$("rN").value.trim(),em=$("rE").value.trim().toLowerCase(),pw=$("rP").value,cf=$("rC").value,go=$("rGo");
  function bad(m){er.textContent=m;return false}
@@ -2027,7 +2045,7 @@ var SNOW=(function(){
   var c=S.cx;c.clearRect(0,0,S.w,S.h);c.fillStyle=color();c.beginPath();
   for(var i=0;i<S.fl.length;i++){var f=S.fl[i];f.d+=f.s*16;f.x+=Math.sin(f.d)*.5;f.y+=f.v;if(f.y>S.h+8||f.x<-10||f.x>S.w+10){S.fl[i]=mk(false);continue}c.moveTo(f.x+f.r,f.y);c.arc(f.x,f.y,f.r,0,6.2832)}
   c.fill();S.raf=requestAnimationFrame(frame)}
- S.sync=function(){var b=document.getElementById("snowT");if(b){b.textContent=S.on?"❄ Snow: on":"❄ Snow: off";b.setAttribute("aria-pressed",S.on?"true":"false");b.title=S.on?"Turn snow off":"Turn snow on"}};
+ S.sync=function(){var b=document.getElementById("snowT");if(b){b.textContent="❄️";b.setAttribute("aria-label",S.on?"Snow is on. Turn snow off":"Snow is off. Turn snow on");b.setAttribute("aria-pressed",S.on?"true":"false");b.title=S.on?"Turn snow off":"Turn snow on"}};
  S.set=function(on,keep){S.on=!!on;if(!keep)sl("ksnow",on?"1":"0");
   if(S.on){if(!S.cv){var cv=document.createElement("canvas");cv.id="snowC";cv.setAttribute("aria-hidden","true");cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40";document.body.appendChild(cv);S.cv=cv;S.cx=cv.getContext("2d");addEventListener("resize",size)}S.cv.style.display="";size();cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(frame)}
   else{cancelAnimationFrame(S.raf);if(S.cv){S.cx.clearRect(0,0,S.w,S.h);S.cv.style.display="none"}}
@@ -2084,7 +2102,7 @@ function refresh(){
  }).catch(function(){})}
 var W0=null,obs=[],raf=0;
 function enter(u){
- loader();CU=u;setPolicy();var L=$("accL");if(L)L.hidden=true;document.documentElement.classList.remove("acc-locked");
+ loader();ldHide(1500);CU=u;setPolicy();var L=$("accL");if(L)L.hidden=true;document.documentElement.classList.remove("acc-locked");
  acct();menuInit();SNOW.init();navLock();usersTab();filterCards();marks();watch();renderHome();
  if(remote()){payReturn();refresh();if(!window.__kr){window.__kr=setInterval(refresh,45000);document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()})}}
  var hb=document.querySelector('nav button[data-t="h"]');if(hb){hb.dataset.acc="1";hb.click();delete hb.dataset.acc}
