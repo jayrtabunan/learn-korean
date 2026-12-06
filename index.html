@@ -1,16 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796575358";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796576111";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796575358"></script>
+<script src="config.js?v=1796576111"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learn Korean: Basic to Pro</title>
-<link rel="stylesheet" href="style.css?v=1796575358">
+<meta name="description" content="Learn Korean step by step with AQI: Hangul, 55 illustrated lessons, 7,340 flashcards with teacher voice, conversations, 960 EPS-TOPIK exam questions and 100 timed mock tests.">
+<meta name="theme-color" content="#0b1e33">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Learn Korean with AQI"><meta property="og:title" content="Learn Korean: Basic to Pro"><meta property="og:description" content="From the first letters to EPS-TOPIK exam practice: lessons, flashcards, conversations and mock tests.">
+<meta property="og:image" content="https://jayrtabunan.github.io/learn-korean/icon-512.png"><meta property="og:url" content="https://jayrtabunan.github.io/learn-korean/"><meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b1e33'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%237fb8ee' font-family='Malgun Gothic,Apple SD Gothic Neo,sans-serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=1796576111">
 </head>
 <body>
 <main>
@@ -1823,6 +1828,34 @@ var LAST="kacc_last";
 function cnt(f,n){var c=0;for(var i=1;i<=n;i++)if(f(i))c++;return c}
 function tabName(t){var b=document.querySelector('nav button[data-t="'+t+'"]');return b?(b.dataset.full||b.textContent.trim()):t}
 function goTab(t){var b=document.querySelector('nav button[data-t="'+t+'"]');if(b)b.click()}
+
+// ---------- study progress (kept in this browser, per account)
+var KPA=0;
+function dk(t){var d=new Date(t||Date.now());return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function kpKey(){return "kprog_"+String(CU&&CU.email||"").toLowerCase()}
+function kpGet(){var o={};try{o=JSON.parse(gl(kpKey())||"{}")}catch(e){}if(!o||typeof o!=="object")o={};if(!o.d)o.d={};if(!o.t)o.t={};if(!o.g)o.g=10;return o}
+function kpTrack(){if(window.__kpOn)return;window.__kpOn=1;
+ ["pointerdown","keydown","touchstart","scroll","mousemove"].forEach(function(e){addEventListener(e,function(){KPA=Date.now()},{passive:true,capture:true})});
+ setInterval(function(){if(!CU||document.hidden||Date.now()-KPA>60000)return;var a=document.querySelector("section.show"),id=a?a.id:"";if(!id||id==="h")return;
+  var o=kpGet(),k=dk();o.d[k]=(o.d[k]||0)+15;o.t[id]=(o.t[id]||0)+15;var ks=Object.keys(o.d).sort();while(ks.length>400)delete o.d[ks.shift()];sl(kpKey(),JSON.stringify(o))},15000)}
+function fmtT(sec){var m=Math.round(sec/60);if(m<60)return m+" min";return Math.floor(m/60)+"h "+(m%60)+"m"}
+function kpHist(k){try{return JSON.parse(gl(k)||"[]")}catch(e){return[]}}
+function kpHtml(){
+ var o=kpGet(),today=dk(),sec=o.d[today]||0,goal=o.g*60,pct=Math.min(1,sec/goal),R=34,C=2*Math.PI*R;
+ var streak=0,d=new Date();if(!(o.d[dk(d)]>=60))d.setDate(d.getDate()-1);while(o.d[dk(d)]>=60&&streak<1000){streak++;d.setDate(d.getDate()-1)}
+ var wk=[],mx=goal,tot=0,i,x;for(i in o.d)tot+=o.d[i];
+ for(i=6;i>=0;i--){x=new Date();x.setDate(x.getDate()-i);var v=o.d[dk(x)]||0;if(v>mx)mx=v;wk.push([["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()],v])}
+ var top="",tm=0,nm={l:"Lessons",v:"Flashcards",c:"Conversation",s1:"EPS Book 1",s2:"EPS Book 2",q:"Reading",n:"Listening",m:"CBT Mock",u:"UBT Mock",mr:"Results",sib:"Self Intro",sk:"Skill Test",kn:"Korean Name"};
+ for(i in o.t)if(o.t[i]>tm&&nm[i]){tm=o.t[i];top=nm[i]}
+ var cb=kpHist("kmockh"),ub=kpHist("kubth"),best=function(a){return a.reduce(function(m,r){return Math.max(m,+r.sc||0)},0)};
+ var mock=cb.length+ub.length?"<strong>"+(cb.length+ub.length)+" attempt"+(cb.length+ub.length>1?"s":"")+"</strong><span>"+(cb.length?"CBT best "+best(cb)+" / 200":"")+(cb.length&&ub.length?" · ":"")+(ub.length?"UBT best "+best(ub)+" / 100":"")+"</span>":"<strong>None yet</strong><span>Try a mock test to see your score</span>";
+ var h="<h3 class='hms'>Your progress</h3><div class='kpg'>"+
+ "<div class='kpc kpr'><svg width='84' height='84' viewBox='0 0 84 84' role='img' aria-label='"+Math.round(pct*100)+" percent of today goal'><circle cx='42' cy='42' r='"+R+"' fill='none' stroke='var(--bd)' stroke-width='8'/><circle cx='42' cy='42' r='"+R+"' fill='none' stroke='var(--ac)' stroke-width='8' stroke-linecap='round' stroke-dasharray='"+(C*pct).toFixed(1)+" "+C.toFixed(1)+"' transform='rotate(-90 42 42)'/></svg><div><strong>"+fmtT(sec)+"</strong><span>of your "+o.g+" min goal today</span><label class='kpl'>Daily goal <select id='kpGoal'>"+[5,10,20,30,45,60].map(function(g){return"<option value='"+g+"'"+(g===o.g?" selected":"")+">"+g+" min</option>"}).join("")+"</select></label></div></div>"+
+ "<div class='kpc'><span class='hqi'>🔥</span><strong>"+streak+" day"+(streak===1?"":"s")+"</strong><span>"+(streak?"study streak. Keep it going!":"Study 1 minute today to start a streak")+"</span></div>"+
+ "<div class='kpc'><span class='hqi'>⏱️</span><strong>"+(tot?fmtT(tot):"0 min")+"</strong><span>"+(top?"total study time · most practised: "+esc(top):"total study time")+"</span></div>"+
+ "<div class='kpc'><span class='hqi'>🏆</span>"+mock+"</div>"+
+ "<div class='kpc kpw'><div class='kpb' role='img' aria-label='Study minutes for the last 7 days'>"+wk.map(function(w){var hh=Math.max(w[1]?6:2,Math.round(w[1]/mx*64));return"<div class='kpx'><div class='kpy' style='height:"+hh+"px'"+(w[1]>=goal?" data-ok='1'":"")+" title='"+fmtT(w[1])+"'></div><span>"+w[0]+"</span></div>"}).join("")+"</div><span class='kps'>Last 7 days. Bars turn green when you reach your goal. Progress is saved in this browser.</span></div></div>";
+ return h}
 function renderHome(){
  var S=$("h");if(!S||!CU)return;
  var first=String(CU.name||CU.email).trim().split(/\s+/)[0],d=new Date(),hr=d.getHours();
@@ -1835,11 +1868,11 @@ function renderHome(){
  var locked=mods.filter(function(t){return !tabOK(t)});
  var h="<div class='hmw'><div class='hmt'><div><p class='hmd'>"+esc(ds)+"</p><h2 class='hmh'>"+greet+", "+esc(first)+" 👋</h2><p class='hmp'>Your plan <span class='hmb'>"+esc(plan)+"</span> · "+(CU.super?"No limits: every module unlocked":(mods.length-locked.length)+" of "+mods.length+" modules unlocked")+"</p></div>"+
   "<div class='hma'><button type='button' class='hbtn p' id='hmGo'>Continue: "+esc(tabName(last))+" <span aria-hidden='true'>↗</span></button></div></div>"+
-  "<h3 class='hms'>Your access</h3><div class='hmk'>"+stats.map(function(x){return "<div class='hmq'><span class='hqi'>"+x[0]+"</span><strong>"+esc(x[1])+"</strong><span>"+esc(x[2])+"</span></div>"}).join("")+"</div>"+
+  kpHtml()+"<h3 class='hms'>Your access</h3><div class='hmk'>"+stats.map(function(x){return "<div class='hmq'><span class='hqi'>"+x[0]+"</span><strong>"+esc(x[1])+"</strong><span>"+esc(x[2])+"</span></div>"}).join("")+"</div>"+
   "<h3 class='hms'>Your modules</h3><div class='hmg'>"+mods.map(function(t){var e=DESC[t]||["•",tabName(t),""],ok=tabOK(t);return "<button type='button' class='hmc"+(ok?"":" off")+"' data-hm='"+t+"'><span class='hci'>"+e[0]+"</span><span class='hcb'><strong>"+esc(e[1])+"</strong><span>"+esc(e[2])+"</span></span><span class='hcs'>"+(ok?"Open ↗":"🔒 Locked")+"</span></button>"}).join("")+"</div>";
  if(locked.length)h+="<div class='hmu'><div><h3>Want more?</h3><p>"+(CU.role==="Basic"?"Upgrade to Pro for all 55 lessons, exam practice and mock tests, or Max for everything.":"Ask the administrator to unlock the remaining modules for your account.")+" Locked: "+esc(locked.map(function(t){return (DESC[t]||[0,tabName(t)])[1]}).join(", "))+".</p></div>"+(CU.super||CU.role==="Max"?"":"<button type='button' class='hbtn p' id='hmUp'>⬆ Upgrade plan</button>")+"</div>";
  h+="</div>";S.innerHTML=h;
- var g=$("hmGo");if(g)g.onclick=function(){goTab(last)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
+ var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){goTab(last)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
  S.querySelectorAll("[data-hm]").forEach(function(b){b.onclick=function(){goTab(b.dataset.hm)}})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("nav button[data-t]");if(!b||!CU)return;var t=b.dataset.t;
  if(t==="h"){setTimeout(renderHome,0)}else if(t!=="users"&&!b.classList.contains("tlock")&&tabOK(t))sl(LAST,t)},false);
@@ -2113,7 +2146,7 @@ function refresh(){
  }).catch(function(){})}
 var W0=null,obs=[],raf=0;
 function enter(u){
- loader();ldHide(1500);CU=u;setPolicy();var L=$("accL");if(L)L.hidden=true;document.documentElement.classList.remove("acc-locked");
+ loader();ldHide(1500);CU=u;setPolicy();kpTrack();var L=$("accL");if(L)L.hidden=true;document.documentElement.classList.remove("acc-locked");
  acct();menuInit();SNOW.init();navLock();usersTab();filterCards();marks();watch();renderHome();
  if(remote()){payReturn();refresh();if(!window.__kr){window.__kr=setInterval(refresh,45000);document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()})}}
  var hb=document.querySelector('nav button[data-t="h"]');if(hb){hb.dataset.acc="1";hb.click();delete hb.dataset.acc}
@@ -2277,6 +2310,10 @@ apply();try{mq.addEventListener("change",apply)}catch(e){mq.addListener(apply)}}
 document.querySelectorAll(".tpick [data-tv]").forEach(function(b){var m=b.dataset.tv==="m";b.title=m?"Male teacher voice":"Female teacher voice";b.setAttribute("aria-label",b.title)});
 (function(){function f(i){if(i.tagName==="IMG"&&!i.hasAttribute("loading")&&!i.classList.contains("logoimg")){i.loading="lazy";i.decoding="async"}}
 try{document.querySelectorAll("img").forEach(f);new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1){f(n);n.querySelectorAll&&n.querySelectorAll("img").forEach(f)}})})}).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
+
+(function(){var N={h:"Home",l:"Lessons",v:"Flashcards",c:"Conversation",s1:"EPS-TOPIK Book 1 summary",s2:"EPS-TOPIK Book 2 summary",q:"Reading questions",n:"Listening questions",m:"CBT mock tests",u:"UBT mock tests",mr:"Mock test results",sib:"Self-introduction builder",sk:"Skill test",kn:"Korean name"};
+function fix(){document.querySelectorAll("section[id]").forEach(function(s){if(!N[s.id]||s.querySelector("h1,h2"))return;var h=document.createElement("h2");h.className="srh";h.textContent=N[s.id];s.insertBefore(h,s.firstChild)})}
+fix();setInterval(fix,2500);document.addEventListener("click",function(){setTimeout(fix,150)},true)})();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})})}</script></body>
 </html>
