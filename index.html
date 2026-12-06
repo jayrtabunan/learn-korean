@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796564676";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796574518";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796564676"></script>
+<script src="config.js?v=1796574518"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learn Korean: Basic to Pro</title>
-<link rel="stylesheet" href="style.css?v=1796564676">
+<link rel="stylesheet" href="style.css?v=1796574518">
 </head>
 <body>
 <main>
@@ -221,7 +221,7 @@ KV.paint=function(){
  var tp=$("vtip");if(tp){var real=all().some(function(v){return gen(v)==="m"});tp.style.display=(real||AU.idx)?"none":"block"}
 };
 KV.profile=function(g){var id=ls(g==="m"?"kmale":"kfemale")||(g==="m"?"m1":"f1");sel(id);return id};
-KV.test=function(){var id=KV.cur(),g=KV.resolve(id).g;say(g==="m"?"안녕하세요. 저는 한국어 선생님입니다. 만나서 반갑습니다.":"안녕하세요. 저는 한국어 선생님이에요. 만나서 반가워요.")};
+KV.test=function(){say("안녕하세요")};
 var tn=ls("ktone");if(tn){pit=+tn||1}var sv=ls("kspd");if(sv){spd=+sv||0.85}
 function init(){KV.paint()}
 function wire(){
