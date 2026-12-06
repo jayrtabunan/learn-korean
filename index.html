@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796576111";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796577084";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796576111"></script>
+<script src="config.js?v=1796577084"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Learn Korean with AQI"><meta property="og:title" content="Learn Korean: Basic to Pro"><meta property="og:description" content="From the first letters to EPS-TOPIK exam practice: lessons, flashcards, conversations and mock tests.">
 <meta property="og:image" content="https://jayrtabunan.github.io/learn-korean/icon-512.png"><meta property="og:url" content="https://jayrtabunan.github.io/learn-korean/"><meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b1e33'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%237fb8ee' font-family='Malgun Gothic,Apple SD Gothic Neo,sans-serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1796576111">
+<link rel="stylesheet" href="style.css?v=1796577084">
 </head>
 <body>
 <main>
@@ -2314,6 +2314,18 @@ try{document.querySelectorAll("img").forEach(f);new MutationObserver(function(m)
 (function(){var N={h:"Home",l:"Lessons",v:"Flashcards",c:"Conversation",s1:"EPS-TOPIK Book 1 summary",s2:"EPS-TOPIK Book 2 summary",q:"Reading questions",n:"Listening questions",m:"CBT mock tests",u:"UBT mock tests",mr:"Mock test results",sib:"Self-introduction builder",sk:"Skill test",kn:"Korean name"};
 function fix(){document.querySelectorAll("section[id]").forEach(function(s){if(!N[s.id]||s.querySelector("h1,h2"))return;var h=document.createElement("h2");h.className="srh";h.textContent=N[s.id];s.insertBefore(h,s.firstChild)})}
 fix();setInterval(fix,2500);document.addEventListener("click",function(){setTimeout(fix,150)},true)})();
+
+/* nav groups */
+(function(){try{
+var nav=document.querySelector("nav");if(!nav||nav.querySelector(".ng"))return;
+var G=[["","Home",["h"]],["learn","Learn",["l","v","c","s1","s2","kn"]],["prac","Practice",["q","n","sib","sk"]],["test","Test",["m","u","mr"]]];
+var f=document.createDocumentFragment();
+G.forEach(function(g){var d=document.createElement("div");d.className="ng ng-"+(g[0]||"home");d.setAttribute("role","group");d.setAttribute("aria-label",g[1]);
+if(g[0]){var l=document.createElement("span");l.className="ngl";l.setAttribute("aria-hidden","true");l.textContent=g[1];d.appendChild(l)}
+g[2].forEach(function(t){var b=nav.querySelector('button[data-t="'+t+'"]');if(b)d.appendChild(b)});
+if(d.querySelector("button"))f.appendChild(d)});
+nav.insertBefore(f,nav.firstChild);
+}catch(e){}})();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})})}</script></body>
 </html>
