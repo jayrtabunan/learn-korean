@@ -889,3 +889,11 @@ html[data-theme=dark] .lfx .lg{color:#7dd3fc}
  html body nav .ngl{display:block;position:absolute;top:0;left:2px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9db1c6;opacity:.85}
  html body nav .ng-home{padding-top:15px}
 }
+
+/* lesson progress */
+.lpb{margin:0 0 14px;padding:14px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--cd,transparent)}
+.lpt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.lpbar{height:8px;border-radius:99px;background:var(--bd);overflow:hidden}.lpbar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .3s}
+.lpgo{margin-top:10px;font-weight:700}.lpdone{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.lc.done .ln{background:#16a34a;color:#fff}
+.kples .lpbar{margin-top:8px;width:100%}.kpa{border:0;background:none;color:var(--ac);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}

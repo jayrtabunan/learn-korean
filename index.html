@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796577084";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796599994";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796577084"></script>
+<script src="config.js?v=1796599994"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Learn Korean with AQI"><meta property="og:title" content="Learn Korean: Basic to Pro"><meta property="og:description" content="From the first letters to EPS-TOPIK exam practice: lessons, flashcards, conversations and mock tests.">
 <meta property="og:image" content="https://jayrtabunan.github.io/learn-korean/icon-512.png"><meta property="og:url" content="https://jayrtabunan.github.io/learn-korean/"><meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b1e33'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%237fb8ee' font-family='Malgun Gothic,Apple SD Gothic Neo,sans-serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1796577084">
+<link rel="stylesheet" href="style.css?v=1796599994">
 </head>
 <body>
 <main>
@@ -119,17 +119,26 @@ function $(i){return document.getElementById(i)}
 var bt=document.querySelectorAll("nav button");
 bt.forEach(function(b){b.onclick=function(){bt.forEach(function(x){x.classList.remove("on")});b.classList.add("on");document.querySelectorAll("section").forEach(function(s){s.classList.remove("show")});$(b.dataset.t).classList.add("show")}});
 // lessons
-function lessonList(){
- $("l").innerHTML="<p class='mu'>Choose a lesson to read.</p><div class='lg'>"+L.map(function(x,k){var t=x[0].replace(/^(\d+)\.\s*/,"");return "<button class='lc' data-k='"+k+"'><span class='ln'>"+(k+1)+"</span><span>"+t+"</span><span class='mu'>"+x[1].length+" pages</span></button>"}).join("")+"</div>";
+function lpKey(){return "klp_"+String(window.__cu||"guest").toLowerCase()}
+function lpGet(){var o={};try{o=JSON.parse(localStorage.getItem(lpKey())||"{}")}catch(e){}if(!o||typeof o!=="object")o={};if(!o.d)o.d={};return o}
+function lpSet(o){try{localStorage.setItem(lpKey(),JSON.stringify(o))}catch(e){}try{window.__psync&&window.__psync()}catch(e){}}
+function lpCount(){var o=lpGet(),n=0;for(var k in o.d)if(o.d[k]>0&&+k<L.length)n++;return n}
+function lpNext(){var o=lpGet(),k;if(typeof o.last==="number"&&o.last>=0&&o.last<L.length&&!(o.d[o.last]>0))return o.last;for(k=0;k<L.length;k++)if(!(o.d[k]>0))return k;return typeof o.last==="number"?o.last:0}
+function lessonList(keep){
+ var o=lpGet(),n=lpCount(),nx=lpNext(),pc=Math.round(n/L.length*100);
+ $("l").innerHTML="<div class='lpb'><div class='lpt'><strong>"+n+" of "+L.length+" lessons completed</strong><span class='mu'>"+pc+"%</span></div><div class='lpbar' role='progressbar' aria-valuemin='0' aria-valuemax='"+L.length+"' aria-valuenow='"+n+"'><i style='width:"+pc+"%'></i></div>"+(n<L.length?"<button class='chip lpgo' id='lpgo'>"+(n||o.last>=0?"Continue":"Start")+": Lesson "+(nx+1)+" ›</button>":"<span class='mu'>All lessons completed. Great work!</span>")+"</div><p class='mu'>Choose a lesson to read.</p><div class='lg'>"+L.map(function(x,k){var t=x[0].replace(/^(\d+)\.\s*/,"");var dn=o.d[k]>0;return "<button class='lc"+(dn?" done":"")+"' data-k='"+k+"'><span class='ln'>"+(dn?"✓":(k+1))+"</span><span>"+t+"</span><span class='mu'>"+(dn?"Completed":x[1].length+" pages")+"</span></button>"}).join("")+"</div>";
  document.querySelectorAll(".lc").forEach(function(b){b.onclick=function(){openLesson(+b.dataset.k)}});
- window.scrollTo(0,0);
+ var g=$("lpgo");if(g)g.onclick=function(){openLesson(nx)};
+ if(keep!==true)window.scrollTo(0,0);
 }
 function openLesson(k){
- var x=L[k];
- $("l").innerHTML="<div class='lh'><button class='chip' id='lb'>← All lessons</button><div class='ctl' style='margin:0'><button class='chip' id='lp'"+(k?"":" disabled")+">‹ Prev</button><button class='chip' id='ln2'"+(k<L.length-1?"":" disabled")+">Next ›</button></div></div><h2 class='lt'>"+x[0]+"</h2>"+x[1].map(function(u){return "<div class='zw'><img class='pg' loading='lazy' alt='lesson page' src='"+u+"'></div>"}).join("")+"<p class='mu'>Tap a page to zoom in or out.</p>";
+ var x=L[k],o=lpGet();o.last=k;o.lt=Date.now();lpSet(o);var dn=o.d[k]>0;
+ $("l").innerHTML="<div class='lh'><button class='chip' id='lb'>← All lessons</button><div class='ctl' style='margin:0'><button class='chip' id='lp'"+(k?"":" disabled")+">‹ Prev</button><button class='chip' id='ln2'"+(k<L.length-1?"":" disabled")+">Next ›</button></div></div><h2 class='lt'>"+x[0]+"</h2>"+x[1].map(function(u){return "<div class='zw'><img class='pg' loading='lazy' alt='lesson page' src='"+u+"'></div>"}).join("")+"<p class='mu'>Tap a page to zoom in or out.</p><div class='lpdone'><button class='chip"+(dn?" on":"")+"' id='lpd' aria-pressed='"+dn+"'>"+(dn?"✓ Completed (tap to undo)":"Mark lesson complete")+"</button>"+(k<L.length-1?"<button class='chip lpgo' id='lpn'>"+(dn?"Next lesson ›":"Complete & next lesson ›")+"</button>":"")+"</div>";
  $("lb").onclick=lessonList;
  $("lp").onclick=function(){openLesson(k-1)};
  $("ln2").onclick=function(){openLesson(k+1)};
+ $("lpd").onclick=function(){var p=lpGet();p.d[k]=p.d[k]>0?-Date.now():Date.now();lpSet(p);openLesson(k);window.scrollTo(0,document.body.scrollHeight)};
+ var nb=$("lpn");if(nb)nb.onclick=function(){var p=lpGet();p.d[k]=Date.now();lpSet(p);openLesson(k+1)};
  document.querySelectorAll(".pg").forEach(function(g){g.onclick=function(){g.classList.toggle("z")}});
  window.scrollTo(0,0);
 }
@@ -1837,7 +1846,7 @@ function kpGet(){var o={};try{o=JSON.parse(gl(kpKey())||"{}")}catch(e){}if(!o||t
 function kpTrack(){if(window.__kpOn)return;window.__kpOn=1;
  ["pointerdown","keydown","touchstart","scroll","mousemove"].forEach(function(e){addEventListener(e,function(){KPA=Date.now()},{passive:true,capture:true})});
  setInterval(function(){if(!CU||document.hidden||Date.now()-KPA>60000)return;var a=document.querySelector("section.show"),id=a?a.id:"";if(!id||id==="h")return;
-  var o=kpGet(),k=dk();o.d[k]=(o.d[k]||0)+15;o.t[id]=(o.t[id]||0)+15;var ks=Object.keys(o.d).sort();while(ks.length>400)delete o.d[ks.shift()];sl(kpKey(),JSON.stringify(o))},15000)}
+  var o=kpGet(),k=dk();o.d[k]=(o.d[k]||0)+15;o.t[id]=(o.t[id]||0)+15;var ks=Object.keys(o.d).sort();while(ks.length>400)delete o.d[ks.shift()];sl(kpKey(),JSON.stringify(o));try{window.__psync&&window.__psync(1)}catch(e){}},15000)}
 function fmtT(sec){var m=Math.round(sec/60);if(m<60)return m+" min";return Math.floor(m/60)+"h "+(m%60)+"m"}
 function kpHist(k){try{return JSON.parse(gl(k)||"[]")}catch(e){return[]}}
 function kpHtml(){
@@ -1849,8 +1858,10 @@ function kpHtml(){
  for(i in o.t)if(o.t[i]>tm&&nm[i]){tm=o.t[i];top=nm[i]}
  var cb=kpHist("kmockh"),ub=kpHist("kubth"),best=function(a){return a.reduce(function(m,r){return Math.max(m,+r.sc||0)},0)};
  var mock=cb.length+ub.length?"<strong>"+(cb.length+ub.length)+" attempt"+(cb.length+ub.length>1?"s":"")+"</strong><span>"+(cb.length?"CBT best "+best(cb)+" / 200":"")+(cb.length&&ub.length?" · ":"")+(ub.length?"UBT best "+best(ub)+" / 100":"")+"</span>":"<strong>None yet</strong><span>Try a mock test to see your score</span>";
+ var lpN=lpCount();
  var h="<h3 class='hms'>Your progress</h3><div class='kpg'>"+
  "<div class='kpc kpr'><svg width='84' height='84' viewBox='0 0 84 84' role='img' aria-label='"+Math.round(pct*100)+" percent of today goal'><circle cx='42' cy='42' r='"+R+"' fill='none' stroke='var(--bd)' stroke-width='8'/><circle cx='42' cy='42' r='"+R+"' fill='none' stroke='var(--ac)' stroke-width='8' stroke-linecap='round' stroke-dasharray='"+(C*pct).toFixed(1)+" "+C.toFixed(1)+"' transform='rotate(-90 42 42)'/></svg><div><strong>"+fmtT(sec)+"</strong><span>of your "+o.g+" min goal today</span><label class='kpl'>Daily goal <select id='kpGoal'>"+[5,10,20,30,45,60].map(function(g){return"<option value='"+g+"'"+(g===o.g?" selected":"")+">"+g+" min</option>"}).join("")+"</select></label></div></div>"+
+ "<div class='kpc kples'><span class='hqi'>📖</span><strong>"+lpN+" / "+L.length+" lessons</strong><span>"+(lpN<L.length?"completed. <button type='button' class='kpa' id='kpLes'>Continue Lesson "+(lpNext()+1)+" ›</button>":"All lessons completed. Great work!")+"</span><div class='lpbar'><i style='width:"+Math.round(lpN/L.length*100)+"%'></i></div></div>"+
  "<div class='kpc'><span class='hqi'>🔥</span><strong>"+streak+" day"+(streak===1?"":"s")+"</strong><span>"+(streak?"study streak. Keep it going!":"Study 1 minute today to start a streak")+"</span></div>"+
  "<div class='kpc'><span class='hqi'>⏱️</span><strong>"+(tot?fmtT(tot):"0 min")+"</strong><span>"+(top?"total study time · most practised: "+esc(top):"total study time")+"</span></div>"+
  "<div class='kpc'><span class='hqi'>🏆</span>"+mock+"</div>"+
@@ -1872,9 +1883,10 @@ function renderHome(){
   "<h3 class='hms'>Your modules</h3><div class='hmg'>"+mods.map(function(t){var e=DESC[t]||["•",tabName(t),""],ok=tabOK(t);return "<button type='button' class='hmc"+(ok?"":" off")+"' data-hm='"+t+"'><span class='hci'>"+e[0]+"</span><span class='hcb'><strong>"+esc(e[1])+"</strong><span>"+esc(e[2])+"</span></span><span class='hcs'>"+(ok?"Open ↗":"🔒 Locked")+"</span></button>"}).join("")+"</div>";
  if(locked.length)h+="<div class='hmu'><div><h3>Want more?</h3><p>"+(CU.role==="Basic"?"Upgrade to Pro for all 55 lessons, exam practice and mock tests, or Max for everything.":"Ask the administrator to unlock the remaining modules for your account.")+" Locked: "+esc(locked.map(function(t){return (DESC[t]||[0,tabName(t)])[1]}).join(", "))+".</p></div>"+(CU.super||CU.role==="Max"?"":"<button type='button' class='hbtn p' id='hmUp'>⬆ Upgrade plan</button>")+"</div>";
  h+="</div>";S.innerHTML=h;
- var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){goTab(last)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
+ var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;o.gt=Date.now();sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){goTab(last)};var kl=$("kpLes");if(kl)kl.onclick=function(){goTab("l");setTimeout(function(){openLesson(lpNext())},50)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
  S.querySelectorAll("[data-hm]").forEach(function(b){b.onclick=function(){goTab(b.dataset.hm)}})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("nav button[data-t]");if(!b||!CU)return;var t=b.dataset.t;
+ if(t==="l"){var ls=$("l");if(ls&&!ls.querySelector(".pg"))lessonList(true)}
  if(t==="h"){setTimeout(renderHome,0)}else if(t!=="users"&&!b.classList.contains("tlock")&&tabOK(t))sl(LAST,t)},false);
 
 // ---------- upgrade plan
@@ -2146,9 +2158,9 @@ function refresh(){
  }).catch(function(){})}
 var W0=null,obs=[],raf=0;
 function enter(u){
- loader();ldHide(1500);CU=u;setPolicy();kpTrack();var L=$("accL");if(L)L.hidden=true;document.documentElement.classList.remove("acc-locked");
+ loader();ldHide(1500);CU=u;window.__cu=u.email;try{lessonList(true)}catch(e){}setPolicy();kpTrack();var L=$("accL");if(L)L.hidden=true;document.documentElement.classList.remove("acc-locked");
  acct();menuInit();SNOW.init();navLock();usersTab();filterCards();marks();watch();renderHome();
- if(remote()){payReturn();refresh();if(!window.__kr){window.__kr=setInterval(refresh,45000);document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()})}}
+ if(remote()){setTimeout(function(){window.__psyncNow&&window.__psyncNow()},800);payReturn();refresh();if(!window.__kr){window.__kr=setInterval(refresh,45000);document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()})}}
  var hb=document.querySelector('nav button[data-t="h"]');if(hb){hb.dataset.acc="1";hb.click();delete hb.dataset.acc}
  window.scrollTo(0,0)}
 function acct(){var a=$("accA");if(!a){a=document.createElement("div");a.id="accA";a.className="acct";var tp=document.querySelector(".tpick"),br=document.querySelector(".brand");if(tp&&tp.parentNode)tp.parentNode.insertBefore(a,tp.nextSibling);else if(br)br.appendChild(a)}
@@ -2302,6 +2314,29 @@ function bindUsers(S){
 // ---------- start
 var u0=resume();
 if(u0){enter(u0)}else{showLogin()}
+/* ---------- sync progress across devices ---------- */
+(function(){
+var busy=0,dirty=0,tm=0,lastSent="",SK="ksync_ok";
+function lpk(){return "klp_"+String(CU&&CU.email||"").toLowerCase()}
+function gather(){var l={};try{l=JSON.parse(gl(lpk())||"{}")}catch(e){}if(!l||typeof l!=="object")l={};if(!l.d)l.d={};var k=kpGet();return {lp:l,kp:{d:k.d,t:k.t,g:k.g,gt:k.gt||0}}}
+function mergeObj(a,b){var A=a.lp||{},B=b.lp||{},KA=a.kp||{},KB=b.kp||{},o={lp:{d:{}},kp:{d:{},t:{},g:10}},k,x,y;
+ [A.d,B.d].forEach(function(m){for(k in (m||{})){x=+m[k]||0;y=+o.lp.d[k]||0;if(Math.abs(x)>Math.abs(y))o.lp.d[k]=x}});
+ var at=+A.lt||0,bt=+B.lt||0,s=bt>at?B:A,s2=bt>at?A:B;if(typeof s.last==="number"){o.lp.last=s.last;o.lp.lt=Math.max(at,bt)}else if(typeof s2.last==="number"){o.lp.last=s2.last;o.lp.lt=Math.max(at,bt)}
+ [KA.d,KB.d].forEach(function(m){for(k in (m||{}))o.kp.d[k]=Math.max(+o.kp.d[k]||0,+m[k]||0)});
+ [KA.t,KB.t].forEach(function(m){for(k in (m||{}))o.kp.t[k]=Math.max(+o.kp.t[k]||0,+m[k]||0)});
+ var ga=+KA.gt||0,gb=+KB.gt||0,gg=gb>ga?KB:KA;o.kp.g=+gg.g||+KA.g||+KB.g||10;o.kp.gt=Math.max(ga,gb);return o}
+function apply(m){var cur=gather(),mm=mergeObj(cur,m);var a=JSON.stringify(cur),b=JSON.stringify(mm);if(a===b)return false;
+ sl(lpk(),JSON.stringify(mm.lp));var k=kpGet();k.d=mm.kp.d;k.t=mm.kp.t;k.g=mm.kp.g;k.gt=mm.kp.gt;sl(kpKey(),JSON.stringify(k));return true}
+function refreshUI(){var sec=document.querySelector("section.show"),ls=$("l");if(ls&&!ls.querySelector(".pg"))lessonList(true);if(sec&&sec.id==="h")renderHome()}
+function run(force){if(!remote()||!CU||busy)return Promise.resolve();var t=curTok();if(!t)return Promise.resolve();
+ var d=JSON.stringify(gather());if(!force&&d===lastSent&&!dirty)return Promise.resolve();busy=1;dirty=0;
+ return rcall("psave",{t:t,data:d}).then(function(r){busy=0;if(r&&r.ok&&r.data){lastSent=d;if(apply(r.data)){lastSent=JSON.stringify(gather());refreshUI()}}}).catch(function(){busy=0})}
+window.__psync=function(slow){if(!remote()||!CU)return;dirty=1;if(slow){if(tm)return;tm=setTimeout(function(){tm=0;run()},45000);return}clearTimeout(tm);tm=setTimeout(function(){tm=0;run()},2500)};
+window.__psyncNow=function(){return run(true)};
+function bye(){if(!remote()||!CU||!document.hidden)return;var t=curTok();if(!t)return;try{fetch(API,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"psave",t:t,data:JSON.stringify(gather())})})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.hidden)bye();else run(true)});
+setInterval(function(){if(!document.hidden)run()},60000);
+})();
 })();
 
 (function(){var S={h:"Home",l:"Lessons",v:"Flashcards",c:"Conversation",s1:"EPS Book 1",s2:"EPS Book 2",q:"Reading 960",n:"Listening 960",m:"CBT Mock",u:"UBT Mock",mr:"Results",sib:"Self Intro",sk:"Skill Test",kn:"Korean Name"},mq=window.matchMedia("(min-width:981px)");
