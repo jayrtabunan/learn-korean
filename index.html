@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796574518";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796575358";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796574518"></script>
+<script src="config.js?v=1796575358"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learn Korean: Basic to Pro</title>
-<link rel="stylesheet" href="style.css?v=1796574518">
+<link rel="stylesheet" href="style.css?v=1796575358">
 </head>
 <body>
 <main>
@@ -1755,6 +1755,7 @@ function loader(){
  ldHide(25000)}
 function ldHide(ms){clearTimeout(window.__ldT);window.__ldT=setTimeout(function(){var d=$("kLoad");if(!d){window.__ld=0;return}clearInterval(window.__ldI);d.classList.add("out");setTimeout(function(){d.remove();window.__ld=0},520)},ms||0)}
 function showLogin(msg){
+ if(!window.__warm){window.__warm=1;try{if(remote())fetch(API,{method:"GET",mode:"no-cors",cache:"no-store"}).catch(function(){});if((window.KCONFIG||{}).googleClientId)loadGsi().catch(function(){})}catch(e){}}
  document.documentElement.classList.add("acc-locked");
  var L=$("accL");if(!L){L=document.createElement("div");L.id="accL";document.body.appendChild(L)}
  var logo=document.querySelector(".logoimg"),src=logo?logo.src:"";
@@ -1938,7 +1939,7 @@ function gSign(){
  var er=$("aEr"),cfg=window.KCONFIG||{},id=cfg.googleClientId,gb=$("aGg");er.textContent="";er.classList.remove("ok");
  if(!id){er.textContent="Google sign-in is not set up yet. Please use your email and password.";return}
  function say(m,ok){er.textContent=m;er.classList.toggle("ok",!!ok)}
- function fail(m){say(m,false);if(gb)gb.disabled=false}
+ function fail(m){ldHide(0);say(m,false);if(gb)gb.disabled=false}
  if(!(window.google&&google.accounts&&google.accounts.oauth2)){
   say("Loading Google…",true);
   loadGsi().then(function(){say("Google is ready. Press “Sign in with Google” again.",true)}).catch(function(e){fail(e.message||"Could not reach Google.")});return}
@@ -1946,6 +1947,7 @@ function gSign(){
   error_callback:function(e){var t=e&&e.type;fail(t==="popup_failed_to_open"?"Your browser blocked the Google window. Please allow pop-ups for this site and try again.":t==="popup_closed"?"The Google window was closed before finishing.":"Google sign-in failed. Please try again.")},
   callback:function(r){
    if(!r||r.error||!r.access_token)return fail(r&&r.error?"Google sign-in failed: "+(r.error_description||r.error):"Google sign-in was cancelled.");
+   loader();
    if(remote()){say("Checking your account…",true);if(gb)gb.disabled=true;
     rcall("google",{at:r.access_token}).then(function(x){if(!x.ok)return fail(x.err||"Google sign-in failed.");var u=adopt(x,"",null);startSession(u,true,x.token);if(x.created)setTimeout(function(){toast("🎉 Welcome! Your free Basic account was created.")},900)}).catch(function(){fail("Could not reach the sheet. Check that the Web app link in config.js is correct and deployed for Anyone.")});return}
    fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+r.access_token}}).then(function(x){return x.json()}).then(function(i){
