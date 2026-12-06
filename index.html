@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796520360";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796564676";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796520360"></script>
+<script src="config.js?v=1796564676"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learn Korean: Basic to Pro</title>
-<link rel="stylesheet" href="style.css?v=1796520360">
+<link rel="stylesheet" href="style.css?v=1796564676">
 </head>
 <body>
 <main>
@@ -176,20 +176,29 @@ function best(g,wantLocal){var L=all().slice(),m=L.filter(function(v){return gen
 
 function kh(t){var a=5381,b=0;for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a=((a*33)^c)>>>0;b=(Math.imul(b,31)+c)>>>0}return a.toString(36)+"-"+b.toString(36)}
 KV.key=kh;
-var AU={idx:null,cur:null};KV.AU=AU;
-try{fetch("voices/index.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.m&&j.f){AU.idx={m:new Set(j.m),f:new Set(j.f)};KV.paint()}}).catch(function(){})}catch(e){}
+var AU={idx:null,cur:null,pk:null,bl:{},bn:0,seq:0};KV.AU=AU;
+function setIdx(m,f,pk){AU.pk=pk||null;AU.idx={m:new Set(m),f:new Set(f)};KV.paint()}
+try{fetch("vpack/pack.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){setIdx(Object.keys(j.m),Object.keys(j.f),j)}).catch(function(){return fetch("voices/index.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.m&&j.f)setIdx(j.m,j.f)})}).catch(function(){})}catch(e){}
+function srcFor(g,k){
+ if(!AU.pk)return Promise.resolve("voices/"+g+"/"+k+".mp3");
+ var ck=g+k;if(AU.bl[ck])return Promise.resolve(AU.bl[ck]);
+ var e=AU.pk[g][k],f=AU.pk.files[e[0]],st=e[1],en=e[1]+e[2];
+ return fetch(f,{headers:{Range:"bytes="+st+"-"+(en-1)}}).then(function(r){if(r.status!==206&&r.status!==200)throw 0;var full=r.status===200;return r.arrayBuffer().then(function(b){if(full)b=b.slice(st,en);if(AU.bn>400){AU.bl={};AU.bn=0}var u=URL.createObjectURL(new Blob([b],{type:"audio/mpeg"}));AU.bl[ck]=u;AU.bn++;return u})})}
 if(window.speechSynthesis){
  var _sp=speechSynthesis.speak.bind(speechSynthesis),_cn=speechSynthesis.cancel.bind(speechSynthesis);
- function stopA(){if(AU.cur){var x=AU.cur;AU.cur=null;x.onended=x.onerror=null;try{x.pause()}catch(e){}}}
+ function stopA(){AU.seq++;if(AU.cur){var x=AU.cur;AU.cur=null;x.onended=x.onerror=null;try{x.pause()}catch(e){}}}
  speechSynthesis.cancel=function(){stopA();return _cn()};
  speechSynthesis.speak=function(u){
   var g=u.__kg,k=g&&AU.idx?kh(u.text):"";
   if(!k||!AU.idx[g].has(k))return _sp(u);
-  stopA();_cn();
-  var a=new Audio("voices/"+g+"/"+k+".mp3");AU.cur=a;a.preservesPitch=true;a.playbackRate=Math.max(.6,Math.min(1.4,u.rate||1));
-  function fb(){if(AU.cur!==a)return;AU.cur=null;AU.idx[g].delete(k);_sp(u)}
-  a.onerror=fb;a.onended=function(){if(AU.cur===a){AU.cur=null}if(u.onend)try{u.onend({})}catch(e){}};
-  var pr=a.play();if(pr&&pr.catch)pr.catch(fb);if(u.onstart)try{u.onstart({})}catch(e){}}}
+  stopA();_cn();var my=AU.seq;
+  srcFor(g,k).then(function(url){
+   if(my!==AU.seq)return;
+   var a=new Audio(url);AU.cur=a;a.preservesPitch=true;a.playbackRate=Math.max(.6,Math.min(1.4,u.rate||1));
+   function fb(){if(AU.cur!==a)return;AU.cur=null;AU.idx[g].delete(k);_sp(u)}
+   a.onerror=fb;a.onended=function(){if(AU.cur===a){AU.cur=null}if(u.onend)try{u.onend({})}catch(e){}};
+   var pr=a.play();if(pr&&pr.catch)pr.catch(fb);if(u.onstart)try{u.onstart({})}catch(e){}
+  }).catch(function(){if(my===AU.seq){AU.idx[g].delete(k);_sp(u)}})}}
 KV.profiles=PR;
 KV.cur=function(){var id=ls("kprof")||"";if(!id){var o=ls("kteacher");id=o==="m"?"m1":"f1"}return id};
 KV.resolve=function(id){
