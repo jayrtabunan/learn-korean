@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796625186";window.KVER=V;
+<script>(function(){var V="1796626662";window.KVER=V;
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__kdp=e});
 try{var u0=new URL(location.href);if(u0.searchParams.has("v")){u0.searchParams.delete("v");history.replaceState(null,"",u0.pathname+u0.search+u0.hash)}}catch(e){}
 function wipe(){return Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("kn-")!==0}).map(function(k){return caches.delete(k)}))}):0]).catch(function(){})}
@@ -12,7 +12,7 @@ function chk(){if(navigator.onLine===false)return;get().then(function(j){if(!j||
 window.kUpdate=function(say){say=say||function(){};if(navigator.onLine===false)return say("You are offline. Updates need internet.");say("Checking…");get().then(function(j){if(j&&j.v&&j.v!==V){say("Updating…");go(j.v)}else say("You have the latest version.")}).catch(function(){say("Could not check. Try again when you have a good connection.")})};
 addEventListener("load",function(){chk();setInterval(chk,300000)});document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("focus",chk);addEventListener("online",chk);addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796625186"></script>
+<script src="config.js?v=1796626662"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
@@ -24,7 +24,7 @@ addEventListener("load",function(){chk();setInterval(chk,300000)});document.addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Learn Korean with AQI"><meta property="og:title" content="Learn Korean: Basic to Pro"><meta property="og:description" content="From the first letters to EPS-TOPIK exam practice: lessons, flashcards, conversations and mock tests.">
 <meta property="og:image" content="https://jayrtabunan.github.io/learn-korean/icon-512.png"><meta property="og:url" content="https://jayrtabunan.github.io/learn-korean/"><meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b1e33'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%237fb8ee' font-family='Malgun Gothic,Apple SD Gothic Neo,sans-serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1796625186">
+<link rel="stylesheet" href="style.css?v=1796626662">
 </head>
 <body>
 <main>
@@ -1737,7 +1737,8 @@ window.KACC_SEED={"rev": 1000, "roles": {"Basic": {"tabs": ["l", "v", "c"], "les
 var TABS=[["l","Lessons"],["v","Flashcards"],["c","Conversation"],["s1","EPS-TOPIK Book 1 Summary"],["s2","EPS-TOPIK Book 2 Summary"],["q","960 Question - Reading"],["n","960 Question - Listening"],["m","CBT Mock Test"],["u","UBT Mock Test"],["mr","Mock Test Results"],["sib","Self Introduction Builder"],["sk","Skill Test"],["kn","Your Korean Name"]];
 var ROLES=["Basic","Pro","Max"],ITER=120000,KEY="kacc_v1",SES="kacc_s",RKEY="kacc_reg";
 var SEED=window.KACC_SEED;
-var API=String((window.KCONFIG||{}).sheetUrl||"").trim();
+var SHEET_DEFAULT="https://script.google.com/macros/s/AKfycbz7qWBijI6XDXiftPRLUUOf1Rv4DKSwWXbvc3Ia9R-HR_2ICd-hZJh_QWFS4jLqpFeM/exec";
+var API=String((window.KCONFIG||{}).sheetUrl||(/\.github\.io$/.test(location.hostname)?SHEET_DEFAULT:"")).trim();
 function remote(){return !!API}
 function rcall(a,d){var o={a:a};for(var k in (d||{}))if(d[k]!==undefined)o[k]=d[k];
  return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),redirect:"follow"}).then(function(r){return r.json()})}
