@@ -1,9 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796617665";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("kn-")!==0}).map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796621300";window.KVER=V;
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__kdp=e});
+try{var u0=new URL(location.href);if(u0.searchParams.has("v")){u0.searchParams.delete("v");history.replaceState(null,"",u0.pathname+u0.search+u0.hash)}}catch(e){}
+function wipe(){return Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("kn-")!==0}).map(function(k){return caches.delete(k)}))}):0]).catch(function(){})}
+function go(v){wipe().then(function(){var u=new URL(location.href);u.searchParams.set("v",v);location.replace(u.toString())})}
+function banner(v){if(document.getElementById("kupd")||!document.body)return;var b=document.createElement("div");b.id="kupd";b.setAttribute("role","status");b.innerHTML="<span>A new version is ready.</span><button type='button'>Update now</button><button type='button' class='kx' aria-label='Later' style='background:transparent;color:#09213a;font-size:20px;padding:0 10px'>×</button>";b.querySelector("button").onclick=function(){go(v)};b.querySelector(".kx").onclick=function(){b.remove()};document.body.appendChild(b)}
+function get(){return fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})}
+function chk(){if(navigator.onLine===false)return;get().then(function(j){if(!j||!j.v||j.v===V)return;var f=document.getElementById("accF");var onLogin=f&&f.offsetParent!==null;if(onLogin&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);go(j.v)}else banner(j.v)}).catch(function(){})}
+window.kUpdate=function(say){say=say||function(){};if(navigator.onLine===false)return say("You are offline. Updates need internet.");say("Checking…");get().then(function(j){if(j&&j.v&&j.v!==V){say("Updating…");go(j.v)}else say("You have the latest version.")}).catch(function(){say("Could not check. Try again when you have a good connection.")})};
+addEventListener("load",function(){chk();setInterval(chk,300000)});document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("focus",chk);addEventListener("online",chk);addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796617665"></script>
+<script src="config.js?v=1796621300"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
@@ -15,7 +24,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Learn Korean with AQI"><meta property="og:title" content="Learn Korean: Basic to Pro"><meta property="og:description" content="From the first letters to EPS-TOPIK exam practice: lessons, flashcards, conversations and mock tests.">
 <meta property="og:image" content="https://jayrtabunan.github.io/learn-korean/icon-512.png"><meta property="og:url" content="https://jayrtabunan.github.io/learn-korean/"><meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b1e33'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%237fb8ee' font-family='Malgun Gothic,Apple SD Gothic Neo,sans-serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1796617665">
+<link rel="stylesheet" href="style.css?v=1796621300">
 </head>
 <body>
 <main>
@@ -1752,7 +1761,7 @@ function loadDB(){var loc=null,db;try{loc=JSON.parse(gl(KEY)||"null")}catch(e){}
   if(!u)db.users.push(clone(su));else{u.super=true;u.admin=true;u.active=true;u.role="Max";u.over=null}});
  db.users.forEach(function(u){u.admin=!!u.super});
  return db}
-function save(){DB.rev=(DB.rev||1)+1;sl(KEY,JSON.stringify(DB));
+function save(){DB.rev=(DB.rev||1)+1;sl(KEY,JSON.stringify(DB));try{if(DB.roles&&DB.roles.Basic)sl("kplan_roles",JSON.stringify(DB.roles))}catch(e){}
  var r=regs();if(r.length){var keep=[];r.forEach(function(x){var u=DB.users.filter(function(y){return y.email.toLowerCase()===String(x.email).toLowerCase()})[0];if(u)keep.push(clone(u))});sl(RKEY,JSON.stringify(keep))}}
 // ---------- crypto
 function b64(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
@@ -1833,11 +1842,11 @@ function trailerMount(root){
 var SHW=[
  {k:"pv",n:"Preview",ic:"▶",c:"The whole course in 16 seconds.",tr:1},
  {k:"ls",n:"Lessons",ic:"📖",d:7500,c:"55 step-by-step lessons. Tick each one off and your progress follows you to every device.",h:function(){return "<div class='shsbar'>📖 Lessons<em>Lesson 3 of 55</em></div><div class='shsg'><div class='shls'><p data-at='200'><b>1</b>Korean Alphabet<u>✓</u></p><p data-at='500'><b>2</b>Rules of Pronunciation<u>✓</u></p><p data-at='800' class='cur'><b>3</b>Uses of 이다 &amp; 아니다</p><p data-at='1100'><b>4</b>Sino Korean Numbers</p></div><div class='shpg'><h4 data-at='900'>이다 · “to be”</h4><p class='shln' data-at='1700'>학생<i>이에요</i><span>I am a student</span></p><p class='shln' data-at='2500'>의사<i>예요</i><span>I am a doctor</span></p><p class='shln' data-at='3300'>선생님<i>이에요</i><span>I am a teacher</span></p><div class='shbt' data-at='4300'>✓ Complete &amp; next ›</div><div class='shpbr' data-at='5200'><i data-w='6'></i></div><small data-at='5200'>3 of 55 lessons done</small></div></div>"}},
- {k:"fc",n:"Flashcards",ic:"🗂️",d:7500,c:"7,340 flashcards with a teacher voice. Flip, listen, repeat.",h:function(){return "<div class='shsbar'>🗂️ Flashcards<em><span data-at='300' data-n='7340'>0</span> cards</em></div><div class='fcw'><div class='shfc' data-at='2300'><div class='shfi'><div class='shff'>사랑<small>sarang</small></div><div class='shfb'>love<small>🔊 사랑 · sarang</small></div></div></div><div class='shsc' data-at='500'><span>Beginner</span><span>Intermediate</span><span>EPS-TOPIK</span></div><div class='shbt shsm' data-at='4300'>🔊 Listen</div><div class='shdt' data-at='5200'><i class='on'></i><i></i><i></i><i></i></div></div>"}},
- {k:"cv",n:"Conversation",ic:"💬",d:8000,c:"Real dialogues for work, shops and daily life, read by a teacher.",h:function(){return "<div class='shsbar'>💬 Conversation<em>Topic 1 · Greetings</em></div><div class='cvw'><div class='shbb l' data-at='300'>안녕하세요? 이름이 뭐예요?<small>Hello. What is your name?</small></div><div class='shbb r' data-at='1900'>저는 민수예요.<small>I am Minsu.</small></div><div class='shbb l' data-at='3500'>만나서 반갑습니다!<small>Nice to meet you!</small></div><div class='shvo' data-at='5000'><i></i><i></i><i></i><i></i><i></i><i></i><i></i>Teacher voice</div></div>"}},
- {k:"q9",n:"960 Questions",ic:"👀",d:7500,c:"Reading and listening practice with instant answers and explanations.",h:function(){return "<div class='shsbar'>👀 960 Questions<em>Reading · <span data-at='200' data-n='12'>0</span> / 480</em></div><div class='qw'><div class='shtm on'><i></i></div><p class='shqq' data-at='300'>What does <b>학교</b> mean?</p><div class='shqo'><p data-at='900'><b>A</b>school</p><p data-at='1200'><b>B</b>friend</p><p data-at='1500'><b>C</b>water</p><p data-at='1800'><b>D</b>bus</p></div><div class='shok' data-at='3500'>✓ Correct! 학교 = school</div><div class='shvo' data-at='4800'><i></i><i></i><i></i><i></i><i></i><i></i><i></i>Listening</div></div>"}},
+ {k:"fc",n:"Flashcards",ic:"🗂️",d:7500,c:"7,340 flashcards with a teacher voice. Flip, listen, repeat.",h:function(){return "<div class='shsbar'>🗂️ Flashcards<em><span data-at='300' data-n='7340'>0</span> cards</em></div><div class='fcw'><div class='shfc' data-at='2300'><div class='shfi'><div class='shff'>사랑<small>sarang</small></div><div class='shfb'>love<small>🔊 사랑 · sarang</small></div></div></div><div class='shsc' data-at='500'><span>Beginner</span><span>Intermediate</span><span>EPS-TOPIK</span></div><div class='shbt shsm' data-at='4300'>🔊 Listen</div><div class='shdt' data-at='5200'><i class='shon'></i><i></i><i></i><i></i></div></div>"}},
+ {k:"cv",n:"Conversation",ic:"💬",d:8000,c:"Real dialogues for work, shops and daily life, read by a teacher.",h:function(){return "<div class='shsbar'>💬 Conversation<em>Topic 1 · Greetings</em></div><div class='cvw'><div class='shbb shbl' data-at='300'>안녕하세요? 이름이 뭐예요?<small>Hello. What is your name?</small></div><div class='shbb shbr' data-at='1900'>저는 민수예요.<small>I am Minsu.</small></div><div class='shbb shbl' data-at='3500'>만나서 반갑습니다!<small>Nice to meet you!</small></div><div class='shvo' data-at='5000'><i></i><i></i><i></i><i></i><i></i><i></i><i></i>Teacher voice</div></div>"}},
+ {k:"q9",n:"960 Questions",ic:"👀",d:7500,c:"Reading and listening practice with instant answers and explanations.",h:function(){return "<div class='shsbar'>👀 960 Questions<em>Reading · <span data-at='200' data-n='12'>0</span> / 480</em></div><div class='qw'><div class='shtm shon'><i></i></div><p class='shqq' data-at='300'>What does <b>학교</b> mean?</p><div class='shqo'><p data-at='900'><b>A</b>school</p><p data-at='1200'><b>B</b>friend</p><p data-at='1500'><b>C</b>water</p><p data-at='1800'><b>D</b>bus</p></div><div class='shok' data-at='3500'>✓ Correct! 학교 = school</div><div class='shvo' data-at='4800'><i></i><i></i><i></i><i></i><i></i><i></i><i></i>Listening</div></div>"}},
  {k:"bk",n:"Book 1 & 2",ic:"📘",d:7000,c:"Both EPS-TOPIK books, summarized chapter by chapter.",h:function(){return "<div class='shsbar'>📘 Book 1 &amp; 2<em>EPS-TOPIK</em></div><div class='bkw'><div class='bkc'><div class='shcv' data-at='200'><b>BOOK</b><i>1</i></div><div class='shcv b2' data-at='700'><b>BOOK</b><i>2</i></div></div><ul><li data-at='1500'>Chapter summaries</li><li data-at='2300'>Key vocabulary</li><li data-at='3100'>Grammar points</li><li data-at='3900'>Practice sentences</li></ul></div>"}},
- {k:"mk",n:"Mock tests",ic:"📝",d:8500,c:"100 timed CBT and UBT mock tests, plus a saved score history.",h:function(){return "<div class='shsbar'>📝 Mock tests<em>CBT Mock Test 7</em></div><div class='mkw'><div class='shtm on slow'><i></i></div><div class='shmg'>"+(function(){var s="";for(var i=0;i<20;i++)s+="<span data-at='"+(300+i*140)+"'>"+(i+1)+"</span>";return s})()+"</div><div class='shrs' data-at='4200'><b><span data-at='4300' data-n='82'>0</span>%</b><em>PASS</em><small>Score saved to your history</small></div></div>"}},
+ {k:"mk",n:"Mock tests",ic:"📝",d:8500,c:"100 timed CBT and UBT mock tests, plus a saved score history.",h:function(){return "<div class='shsbar'>📝 Mock tests<em>CBT Mock Test 7</em></div><div class='mkw'><div class='shtm shon slow'><i></i></div><div class='shmg'>"+(function(){var s="";for(var i=0;i<20;i++)s+="<span data-at='"+(300+i*140)+"'>"+(i+1)+"</span>";return s})()+"</div><div class='shrs' data-at='4200'><b><span data-at='4300' data-n='82'>0</span>%</b><em>PASS</em><small>Score saved to your history</small></div></div>"}},
  {k:"si",n:"Self intro",ic:"🎤",d:8000,c:"Build your own Korean self-introduction and hear it spoken.",h:function(){return "<div class='shsbar'>🎤 Self Intro<em>Builder</em></div><div class='siw'><div class='shsf'><label>Name</label><span data-at='300' data-type='Maria'></span></div><div class='shsf'><label>From</label><span data-at='1300' data-type='Philippines'></span></div><div class='shsf'><label>Job</label><span data-at='2700' data-type='Welder'></span></div><div class='shsx' data-at='3800'>안녕하세요.<br>저는 마리아입니다.<br>필리핀에서 왔습니다.<br>용접공입니다. 잘 부탁드립니다.</div><div class='shbt shsm' data-at='5600'>🔊 Play</div></div>"}},
  {k:"st",n:"Skill test",ic:"🧪",d:7000,c:"Match the tool, the word and the sound, like the real EPS skill test.",h:function(){return "<div class='shsbar'>🧪 Skill Test<em>Tools</em></div><div class='stw'><p class='shqq' data-at='200'>Which one is <b>망치</b>?</p><div class='shtl'><div data-at='700'>🪚<small>톱</small></div><div data-at='1000' class='pick'>🔨<small>망치</small></div><div data-at='1300'>🔧<small>렌치</small></div><div data-at='1600'>🪛<small>드라이버</small></div></div><div class='shok' data-at='3300'>✓ 망치 = hammer</div><div class='shpbr' data-at='4300'><i data-w='60'></i></div><small data-at='4300'>Question 3 of 5</small></div>"}},
  {k:"pl",n:"Plans",ic:"⭐",d:19500,c:"Start free, then pick Pro or Max whenever you are ready.",pl:1}];
@@ -1850,7 +1859,7 @@ function showMount(host){
  root=host.querySelector(".shw");st=root.querySelector(".shst");pi=root.querySelector(".shpb i");tot=root.querySelector(".shn");
  var pp=root.querySelector(".pp");
  function setPP(){pp.textContent=playing?"❚❚":"▶";pp.setAttribute("aria-label",playing?"Pause slideshow":"Play slideshow")}
- function act(e){e.classList.add("on");
+ function act(e){e.classList.add("shon");
   if(e.dataset.n){var n=+e.dataset.n,t0=performance.now();(function f(x){var p=Math.min(1,(x-t0)/1000);e.textContent=Math.round(n*(1-Math.pow(1-p,3))).toLocaleString();if(p<1&&e.isConnected)requestAnimationFrame(f)})(t0)}
   if(e.dataset.type){var s=e.dataset.type,i=0;(function f(){if(!e.isConnected)return;e.textContent=s.slice(0,++i);if(i<s.length)setTimeout(f,70)})()}
   e.querySelectorAll("[data-w]").forEach(function(b){setTimeout(function(){b.style.width=b.dataset.w+"%"},30)});
@@ -1858,8 +1867,8 @@ function showMount(host){
  function render(i){
   cur=i;t=0;var s=SHW[i];st.className="shst "+s.k;st.innerHTML="";pi.style.width="0";
   root.querySelector(".shcap").innerHTML="<b>"+s.n.replace(/&/g,"&amp;")+"</b> "+s.c;tot.textContent=(i+1)+" / "+N;
-  root.querySelectorAll(".shc").forEach(function(b,j){var on=j===i;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});
-  var cb=root.querySelector(".shc.on");if(cb&&cb.scrollIntoView&&cb.parentNode.scrollWidth>cb.parentNode.clientWidth){try{cb.parentNode.scrollTo({left:cb.offsetLeft-20,behavior:"smooth"})}catch(e){}}
+  root.querySelectorAll(".shc").forEach(function(b,j){var on=j===i;b.classList.toggle("shon",on);if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});
+  var cb=root.querySelector(".shc.shon");if(cb&&cb.scrollIntoView&&cb.parentNode.scrollWidth>cb.parentNode.clientWidth){try{cb.parentNode.scrollTo({left:cb.offsetLeft-20,behavior:"smooth"})}catch(e){}}
   if(s.tr){var r=document.createElement("div");r.className="shT";st.appendChild(r);r.__end=function(){if(!hold)go((cur+1)%N)};trailerMount(r);if(!playing&&r.__ctl)r.__ctl.pause()}
   else if(s.pl){var d=document.createElement("div");d.className="shP";st.appendChild(d);if(window.KDEMO){KDEMO.mount(d);if(!playing)KDEMO.pause()}}
   else{var m=document.createElement("div");m.className="shs";m.innerHTML="<div class='shi'>"+s.h()+"</div>";st.appendChild(m);if(rm)m.querySelectorAll("[data-at]").forEach(function(e){act(e);if(e.dataset.type)e.textContent=e.dataset.type;if(e.dataset.n)e.textContent=(+e.dataset.n).toLocaleString()})}}
@@ -1871,7 +1880,7 @@ function showMount(host){
   if(playing&&visible&&!document.hidden){t+=dt}
   if(s.tr){var r=st.firstChild;if(r&&r.__prog)pi.style.width=(r.__prog()*100).toFixed(1)+"%"}
   else{pi.style.width=Math.min(100,t/s.d*100).toFixed(1)+"%";
-   if(!s.pl&&!rm)st.querySelectorAll("[data-at]:not(.on)").forEach(function(e){if(+e.dataset.at<=t)act(e)});
+   if(!s.pl&&!rm)st.querySelectorAll("[data-at]:not(.shon)").forEach(function(e){if(+e.dataset.at<=t)act(e)});
    if(playing&&t>=s.d)go(cur+1)}
   raf=requestAnimationFrame(tick)}
  function setPlay(v){playing=v;setPP();var s=SHW[cur],r=st.firstChild;
@@ -1901,12 +1910,12 @@ function planFromRoles(R){
   out[n]={pts:pts.length?pts:["Ask your teacher what is included"],tabs:tabs}});return out}
 var BASICPTS=["Lesson 1: Hangul","Starter flashcards","Conversation topics 1–15"];
 function applyPlans(R){try{var m=planFromRoles(R);if(m.Basic)BASICPTS=m.Basic.pts;if(m.Pro)PLANS.Pro.pts=m.Pro.pts;if(m.Max)PLANS.Max.pts=m.Max.pts;if(window.KDEMO&&KDEMO.set)KDEMO.set(m);return true}catch(e){return false}}
+function plansBase(){if(SEED&&SEED.roles)applyPlans(SEED.roles);try{var c=JSON.parse(gl("kplan_roles")||"null");if(c&&c.Basic)applyPlans(c)}catch(e){}}
+function plansPaint(L){var lw=L||document;lw.querySelectorAll(".alPlan").forEach(function(c){var h=c.querySelector("h3"),n=h&&h.textContent,pts=n==="Basic"?BASICPTS:PLANS[n]&&PLANS[n].pts,ul=c.querySelector("ul");if(ul&&pts)ul.innerHTML=pts.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")});var d=document.querySelector(".shw .shP");if(d&&window.KDEMO){KDEMO.mount(d)}}
 function plansSync(L){
- if(SEED&&SEED.roles)applyPlans(SEED.roles);
+ plansBase();plansPaint(L);
  if(!remote())return;
- rcall("plans",{}).then(function(r){if(!r||!r.ok||!r.roles)return;if(!applyPlans(r.roles))return;
-  var lw=L||document;lw.querySelectorAll(".alPlan").forEach(function(c){var h=c.querySelector("h3"),n=h&&h.textContent,pts=n==="Basic"?BASICPTS:PLANS[n]&&PLANS[n].pts,ul=c.querySelector("ul");if(ul&&pts)ul.innerHTML=pts.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")});
-  var d=document.querySelector(".shw .shP");if(d&&window.KDEMO){KDEMO.mount(d)}}).catch(function(){})}
+ rcall("plans",{}).then(function(r){if(!r||!r.ok||!r.roles)return;if(!applyPlans(r.roles))return;try{sl("kplan_roles",JSON.stringify(r.roles))}catch(e){}plansPaint(L)}).catch(function(){})}
 function landHtml(){
  var F=[["📖","55 step-by-step lessons","From Hangul and pronunciation to sentence structure, time, numbers and conjugation."],["🗂️","7,340 flashcards","Vocabulary by level and topic, with a teacher voice that says every word."],["💬","70 conversation topics","Real EPS-TOPIK workplace and daily-life dialogues to listen to and repeat."],["👀","960 exam questions","Reading and Listening practice with audio, answers and explanations."],["📝","100 timed mock tests","CBT and UBT practice exams that get harder, with a full report after each one."],["🙋","Interview and skill test","Build your self-introduction, then practise the skill test and interview."]];
  var PL=[["Basic","Free","Get started",BASICPTS,""],["Pro","","Exam practice",PLANS.Pro.pts,"Pro"],["Max","","No limits",PLANS.Max.pts,"Max"]];
@@ -1926,14 +1935,14 @@ function showLogin(msg){
  var L=$("accL");if(!L){L=document.createElement("div");L.id="accL";document.body.appendChild(L)}
  var logo=document.querySelector(".logoimg"),src=logo?logo.src:"";
  L.innerHTML="<div class='alw'><div class='alc'><div class='alt'>"+(src?"<img class='aclg' alt='Learn Korean with AQI' src='"+src+"'>":"")+"<div><h1 class='alh'>Learn Korean <span>step by step.</span></h1><p class='aley'><span class='ale'></span>KOREAN · EPS-TOPIK · EVERYDAY SPEAKING</p></div></div><p class='alp'>Sign in to continue your lessons, flashcards, conversations and <strong>EPS-TOPIK exam practice</strong>.</p></div><div id='aDemoBox'></div>"+
- "<form class='acl' id='accF' autocomplete='on'><div class='alx li'><h2>Sign In</h2><p class='acs'>Welcome back! Continue your learning journey</p><button class='agg' id='aGg' type='button'><svg viewBox='0 0 48 48' width='22' height='22' aria-hidden='true'><path fill='#EA4335' d='M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z'/><path fill='#4285F4' d='M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z'/><path fill='#FBBC05' d='M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z'/><path fill='#34A853' d='M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z'/></svg><span>Sign in with Google</span><span aria-hidden='true'>→</span></button><div class='asep'><span>or continue with email</span></div><input id='aEm' type='email' autocomplete='username' placeholder='Email address' aria-label='Email address' required><input id='aPw' type='password' autocomplete='current-password' placeholder='Password' aria-label='Password' required><div class='arow'><label class='acr'><input id='aRm' type='checkbox' checked> Keep me signed in</label><button class='alk2' id='aFp' type='button'>Forgot password?</button></div><p class='ace' id='aEr' role='alert'>"+esc(msg||"")+"</p><button class='alg agb' id='aGo' type='submit'>Sign In <span aria-hidden='true'>→</span></button><p class='acs asu'>Don't have an account? <button class='alk2' id='aReg' type='button'>Sign Up</button></p></div><div class='alx rg'><h2>Create Account</h2><p class='acs'>Free · Basic access: Lesson 1, Beginner flashcards &amp; conversation</p><label>Name<input id='rN' type='text' autocomplete='name' maxlength='60' placeholder='Your name'></label><label>Email<input id='rE' type='email' autocomplete='email' placeholder='you@example.com'></label><label>Password<input id='rP' type='password' autocomplete='new-password' placeholder='Create a strong password'></label><ul class='pwr' id='rPr'></ul><label>Confirm password<input id='rC' type='password' autocomplete='new-password' placeholder='Type it again'></label><p class='ace' id='rEr' role='alert'></p><button class='alg' id='rGo' type='button'>Create account <span aria-hidden='true'>↗</span></button><div class='alr'></div><button class='alg2 alg3' id='rBk' type='button'>← Back to sign in</button><p class='acs'><span class='alk'></span> Your account is saved in this browser. Use the same device and browser to sign in again.</p></div></form></div>";
+ "<form class='acl' id='accF' autocomplete='on'><div class='alx li'><h2>Sign In</h2><p class='acs'>Welcome back! Continue your learning journey</p><button class='agg' id='aGg' type='button'><svg viewBox='0 0 48 48' width='22' height='22' aria-hidden='true'><path fill='#EA4335' d='M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z'/><path fill='#4285F4' d='M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z'/><path fill='#FBBC05' d='M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z'/><path fill='#34A853' d='M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z'/></svg><span>Sign in with Google</span><span aria-hidden='true'>→</span></button><div class='asep'><span>or continue with email</span></div><input id='aEm' type='email' autocomplete='username' placeholder='Email address' aria-label='Email address' required><input id='aPw' type='password' autocomplete='current-password' placeholder='Password' aria-label='Password' required><div class='arow'><label class='acr'><input id='aRm' type='checkbox' checked> Keep me signed in</label><button class='alk2' id='aFp' type='button'>Forgot password?</button></div><p class='ace' id='aEr' role='alert'>"+esc(msg||"")+"</p><button class='alg agb' id='aGo' type='submit'>Sign In <span aria-hidden='true'>→</span></button><p class='acs asu'>Don't have an account? <button class='alk2' id='aReg' type='button'>Sign Up</button></p><button class='kapp' id='aApp' type='button'>📲 Install the app · Use it offline</button></div><div class='alx rg'><h2>Create Account</h2><p class='acs'>Free · Basic access: Lesson 1, Beginner flashcards &amp; conversation</p><label>Name<input id='rN' type='text' autocomplete='name' maxlength='60' placeholder='Your name'></label><label>Email<input id='rE' type='email' autocomplete='email' placeholder='you@example.com'></label><label>Password<input id='rP' type='password' autocomplete='new-password' placeholder='Create a strong password'></label><ul class='pwr' id='rPr'></ul><label>Confirm password<input id='rC' type='password' autocomplete='new-password' placeholder='Type it again'></label><p class='ace' id='rEr' role='alert'></p><button class='alg' id='rGo' type='button'>Create account <span aria-hidden='true'>↗</span></button><div class='alr'></div><button class='alg2 alg3' id='rBk' type='button'>← Back to sign in</button><p class='acs'><span class='alk'></span> Your account is saved in this browser. Use the same device and browser to sign in again.</p></div></form></div>";
 
   if(!L.querySelector(".alL")){var lw=document.createElement("div");lw.className="alL";lw.id="aLand";lw.innerHTML=landHtml();L.appendChild(lw);landWire(L,lw);plansSync(L)}
- L.hidden=false;loginFx(L);if(!$("kthL")){var tb=window.KTHEME&&KTHEME.make("kthL");if(tb)tb.id="kthL"}if(SEED&&SEED.roles)applyPlans(SEED.roles);var dm=$("aDemoBox");if(dm){if(window.KDEMO)showMount(dm);else if(window.KDEMO)KDEMO.mount(dm)}
+ L.hidden=false;loginFx(L);if(!$("kthL")){var tb=window.KTHEME&&KTHEME.make("kthL");if(tb)tb.id="kthL"}plansBase();var dm=$("aDemoBox");if(dm){if(window.KDEMO)showMount(dm);else if(window.KDEMO)KDEMO.mount(dm)}
  eyeify($("accF"));pwList($("rP"),$("rPr"));
  $("accF").onsubmit=function(e){e.preventDefault();if(!$("accF").classList.contains("reg"))doLogin()};
  var rb=$("aReg");if(rb)rb.onclick=function(){$("accF").classList.add("reg");var x=$("rN");if(x)x.focus()};
- var gg=$("aGg");if(gg)gg.onclick=gSign;var fp=$("aFp");if(fp)fp.onclick=function(){forgotModal($("aEm").value)};
+ var ap=$("aApp");if(ap)ap.onclick=function(){if(window.kOff)window.kOff()};var gg=$("aGg");if(gg)gg.onclick=gSign;var fp=$("aFp");if(fp)fp.onclick=function(){forgotModal($("aEm").value)};
  var bk=$("rBk");if(bk)bk.onclick=function(){$("accF").classList.remove("reg");$("aEm").focus()};
  var rg=$("rGo");if(rg){rg.onclick=doRegister;["rN","rE","rP","rC"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();doRegister()}}})}
 
@@ -1952,8 +1961,8 @@ function doLogin(){
  var em=$("aEm").value.trim().toLowerCase(),pw=$("aPw").value,er=$("aEr"),go=$("aGo");er.textContent="";go.disabled=true;loader();
  rcall("salt",{email:em}).then(function(r){return hash(pw,r.salt).then(function(h){return rcall("login",{email:em,hash:h}).then(function(r2){return [r2,r.salt,h]})})})
  .then(function(x){var r2=x[0];go.disabled=false;if(!r2.ok){ldHide(0);er.textContent=r2.err||"Sign-in failed.";return}var u=adopt(r2,x[1],x[2]);startSession(u,$("aRm").checked,r2.token)})
- .catch(function(){go.disabled=false;doLoginLocal()})}
-function doLoginLocal(){
+ .catch(function(){go.disabled=false;doLoginLocal(true)})}
+function doLoginLocal(net){
  var em=$("aEm").value.trim().toLowerCase(),pw=$("aPw").value,er=$("aEr"),go=$("aGo");
  if(Date.now()<until){er.textContent="Too many attempts. Please wait "+Math.ceil((until-Date.now())/1000)+" seconds.";return}
  var u=DB.users.filter(function(x){return x.email.toLowerCase()===em})[0];
@@ -1961,7 +1970,7 @@ function doLoginLocal(){
  var p=u?hash(pw,u.salt):hash(pw,SEED.users[0].salt).then(function(){return null});
  p.then(function(h){
   go.disabled=false;
-  if(!u||h!==u.hash){fails++;if(fails>=5){until=Date.now()+30000;fails=0}ldHide(0);er.textContent="Incorrect email or password.";return}
+  if(!u||h!==u.hash){fails++;if(fails>=5){until=Date.now()+30000;fails=0}ldHide(0);er.textContent=net&&remote()?"We could not reach the server. Check your internet connection and try again. If it keeps failing, reload the page.":"Incorrect email or password. Forgot it? Press Forgot password.";return}
   if(!u.active){ldHide(0);er.textContent="This account is turned off. Please contact the administrator.";return}
   fails=0;var tok=JSON.stringify({e:u.email,h:u.hash.slice(0,20)});
   if($("aRm").checked)sl(SES,tok);else ss(SES,tok);
@@ -2210,12 +2219,12 @@ function gSign(){
    if(!r||r.error||!r.access_token)return fail(r&&r.error?"Google sign-in failed: "+(r.error_description||r.error):"Google sign-in was cancelled.");
    loader();
    if(remote()){say("Checking your account…",true);if(gb)gb.disabled=true;
-    rcall("google",{at:r.access_token}).then(function(x){if(!x.ok)return fail(x.err||"Google sign-in failed.");var u=adopt(x,"",null);startSession(u,true,x.token);if(x.created)setTimeout(function(){toast("🎉 Welcome! Your free Basic account was created.")},900)}).catch(function(){fail("Could not reach the sheet. Check that the Web app link in config.js is correct and deployed for Anyone.")});return}
+    rcall("google",{at:r.access_token}).then(function(x){if(!x.ok)return fail((x.err||"Google sign-in failed.")+(/Super Admin/.test(x.err||"")?" Use your email and password, or Forgot password.":""));var u=adopt(x,"",null);startSession(u,true,x.token);if(x.created)setTimeout(function(){toast("🎉 Welcome! Your free Basic account was created.")},900)}).catch(function(){fail("Could not reach the sheet. Check that the Web app link in config.js is correct and deployed for Anyone.")});return}
    fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+r.access_token}}).then(function(x){return x.json()}).then(function(i){
     var em=String(i.email||"").toLowerCase();
     if(!i.email_verified||!EMAIL_RE.test(em))return fail("Your Google account email is not verified.");
     var u=DB.users.filter(function(x){return x.email.toLowerCase()===em})[0];
-    if(u&&u.super)return fail("Super Admin accounts must sign in with email and password.");
+    
     if(u&&!u.active)return fail("This account is turned off. Please contact the administrator.");
     if(u)return startSession(u,true);
     var salt=newSalt(),rnd=b64(crypto.getRandomValues(new Uint8Array(24)));
@@ -2380,7 +2389,7 @@ function enter(u){
  var hb=document.querySelector('nav button[data-t="h"]');if(hb){hb.dataset.acc="1";hb.click();delete hb.dataset.acc}
  window.scrollTo(0,0)}
 function acct(){var a=$("accA");if(!a){a=document.createElement("div");a.id="accA";a.className="acct";var tp=document.querySelector(".tpick"),br=document.querySelector(".brand");if(tp&&tp.parentNode)tp.parentNode.insertBefore(a,tp.nextSibling);else if(br)br.appendChild(a)}
- a.innerHTML="<span class='an'>"+esc(CU.name||CU.email)+"</span><span class='ar'>"+(CU.super?"Super Admin":esc(CU.role))+"</span><button type='button' class='upg-in' id='accU'"+((CU.super||CU.role==="Max")?" hidden":"")+">⬆ Upgrade</button><span class='kclk kclk-in'></span><button type='button' class='kth kth-in' id='kthA'></button><button type='button' class='kth-in snow-b' id='snowT' aria-pressed='false'></button><button type='button' id='accO'>Sign out</button>";$("accO").onclick=logout;var au=$("accU");if(au)au.onclick=function(){upgradeModal()};var sb=$("snowT");if(sb){sb.onclick=function(){SNOW.set(!SNOW.on)};SNOW.sync()}var ta=$("kthA");if(ta){ta.onclick=function(){KTHEME.set(KTHEME.cur()==="dark"?"light":"dark")};KTHEME.sync();KTHEME.clock()}}
+ a.innerHTML="<span class='an'>"+esc(CU.name||CU.email)+"</span><span class='ar'>"+(CU.super?"Super Admin":esc(CU.role))+"</span><button type='button' class='upg-in' id='accU'"+((CU.super||CU.role==="Max")?" hidden":"")+">⬆ Upgrade</button><span class='kclk kclk-in'></span><button type='button' class='kth kth-in' id='kthA'></button><button type='button' class='kth-in snow-b' id='snowT' aria-pressed='false'></button><button type='button' class='kth-in kapp-b' id='accP' aria-label='Install the app and use it offline' title='Install · Offline'>📲</button><button type='button' id='accO'>Sign out</button>";$("accO").onclick=logout;var ap2=$("accP");if(ap2)ap2.onclick=function(){if(window.kOff)window.kOff()};var au=$("accU");if(au)au.onclick=function(){upgradeModal()};var sb=$("snowT");if(sb){sb.onclick=function(){SNOW.set(!SNOW.on)};SNOW.sync()}var ta=$("kthA");if(ta){ta.onclick=function(){KTHEME.set(KTHEME.cur()==="dark"?"light":"dark")};KTHEME.sync();KTHEME.clock()}}
 function navLock(){document.querySelectorAll("nav button[data-t]").forEach(function(b){var t=b.dataset.t;if(t==="users")return;var ok=tabOK(t);b.classList.toggle("tlock",!ok);b.setAttribute("aria-disabled",ok?"false":"true")})}
 function filterCards(){
  if(typeof W==="undefined")return;if(!W0)W0=W.slice();
@@ -2625,27 +2634,97 @@ function addRemote(){var RP=document.getElementById("mr");if(!RP||!window.__msAl
  var d=document.createElement("div");d.className="msr";d.innerHTML="<h4 class='mh'>From your other devices</h4><p class='mu'>Scores saved from other devices. Answer reviews stay on the device where the test was taken.</p>"+ex.map(function(x){var M=x.t==="CBT"?200:100,dt="";try{dt=new Date(x.d).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}catch(e){}return "<div class='rr msrr'><span class='rn'>"+("0"+x.n).slice(-2)+"</span><span class='rb'><b>"+x.t+" Mock Test "+("0"+x.n).slice(-2)+" · Version "+esc(x.v||"A")+"</b><small>"+dt+"</small></span><span class='rt'>"+x.sc+"<small>/"+M+"</small></span></div>"}).join("");RP.appendChild(d)}
 }catch(e){}})();
 
-/* ---- install as app (package version only) ---- */
+/* ---- install as app + offline manager (package version only) ---- */
 (function(){
- var K="kinst_d",dp=null,box=null;
+ var K="kinst_d",box=null,OC="kn-lessons",MAN=null,dlg=null,busy={};
+ function dp(){return window.__kdp||null}
  function standalone(){try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}}
  function phone(){try{return matchMedia("(pointer:coarse)").matches||innerWidth<=820}catch(e){return innerWidth<=820}}
  function ios(){var u=navigator.userAgent||"";return /iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+ function iosSafari(){var u=navigator.userAgent||"";return ios()&&/Safari/.test(u)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(u)}
+ function pkg(){return !!document.querySelector("link[rel=manifest]")}
  function snoozed(){try{var t=+localStorage.getItem(K)||0;return Date.now()-t<14*864e5}catch(e){return false}}
  function snooze(){try{localStorage.setItem(K,String(Date.now()))}catch(e){}}
  function close(){if(box){box.remove();box=null}}
+ function mb(n){return n>=1048576?(n/1048576).toFixed(n>=1e8?0:1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+ function E(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+ function installNow(){var e=dp();if(!e)return Promise.resolve(false);e.prompt();return e.userChoice.then(function(r){window.__kdp=null;return !!(r&&r.outcome==="accepted")}).catch(function(){return false})}
  function show(kind){
   if(box||standalone()||snoozed())return;
   box=document.createElement("div");box.className="kinst";box.setAttribute("role","region");box.setAttribute("aria-label","Install the app");
-  box.innerHTML="<img src='icon-192.png' alt='' width='44' height='44'><div class='kit'><b>Install Learn Korean</b><span>"+(kind==="ios"?"Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Opens like an app and works offline.":"Opens like an app, starts offline and keeps your lessons.")+"</span></div>"+(kind==="ios"?"":"<button type='button' class='kiy'>Install</button>")+"<button type='button' class='kin' aria-label='Not now'>✕</button>";
+  box.innerHTML="<img src='icon-192.png' alt='' width='44' height='44'><div class='kit'><b>Install Learn Korean</b><span>"+(kind==="ios"?"Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Opens like an app and works offline.":"Opens like an app, starts offline and keeps your lessons.")+"</span></div>"+(kind==="ios"?"":"<button type='button' class='kiy'>Install</button>")+"<button type='button' class='kix' aria-label='More options'>Offline</button><button type='button' class='kin' aria-label='Not now'>✕</button>";
   document.body.appendChild(box);
-  var y=box.querySelector(".kiy");if(y)y.onclick=function(){if(!dp)return close();dp.prompt();dp.userChoice.then(function(r){dp=null;close();if(r&&r.outcome!=="accepted")snooze()}).catch(close)};
+  var y=box.querySelector(".kiy");if(y)y.onclick=function(){installNow().then(function(ok){close();if(!ok)snooze()})};
+  box.querySelector(".kix").onclick=function(){close();snooze();window.kOff()};
   box.querySelector(".kin").onclick=function(){snooze();close()}}
- if(!document.querySelector("link[rel=manifest]"))return;
- addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(phone())setTimeout(function(){show("std")},4000)});
- addEventListener("appinstalled",function(){dp=null;close();snooze()});
- if(ios()&&!standalone()&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS/.test(navigator.userAgent))setTimeout(function(){show("ios")},6000);
- window.kInstall=function(){if(dp)show("std")};
+ /* ---------- offline manager ---------- */
+ function jget(u){return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+ function abs(u){return new URL(u,location.href).href}
+ function groups(){
+  if(MAN)return Promise.resolve(MAN);
+  var G=[];
+  return jget("offline-manifest.json").then(function(m){
+   var u=["./","offline.html"],ss=document.querySelector("link[rel=stylesheet]"),cf=document.querySelector("script[src*='config.js']");if(ss)u.push(ss.href);if(cf)u.push(cf.src);
+   m.files.forEach(function(f){u.push(f[0])});
+   G.push({k:"core",t:"Lessons, flashcards, questions and pictures",d:"The whole study content, so every page and picture opens without internet.",u:u.map(abs),b:(m.bytes||0)+10600000})}).catch(function(){})
+  .then(function(){return jget("la/index.json").then(function(j){var u=[],n=Object.keys(j||{}).length;Object.keys(j||{}).forEach(function(k){u.push(abs("la/L"+("0"+k).slice(-2)+".mp3"))});u.push(abs("la/index.json"));if(u.length>1)G.push({k:"la",t:"Lesson audio",d:"The listen-along audio for each lesson ("+n+" lessons).",u:u,b:0})}).catch(function(){})})
+  .then(function(){return jget("vpack/pack.json").then(function(j){var u=[];(j.files||[]).forEach(function(f){u.push(abs(f))});u.push(abs("vpack/pack.json"));if(u.length>1)G.push({k:"vp",t:"Teacher voices",d:"Your recorded male and female voices for words and dialogues.",u:u,b:0})}).catch(function(){})})
+  .then(function(){MAN=G;return G})}
+ function have(g,c){return c.keys().then(function(ks){var s={};ks.forEach(function(r){s[r.url]=1});var n=0;g.u.forEach(function(u){if(s[u])n++});return n})}
+ function pool(list,n,fn){var i=0,done=0,fail=0;return new Promise(function(res){if(!list.length)return res({done:0,fail:0});function nx(){if(i>=list.length)return;var u=list[i++];fn(u).then(function(ok){if(!ok)fail++;done++;prog(done,fail)},function(){fail++;done++;prog(done,fail)}).then(function(){if(done>=list.length)res({done:done,fail:fail});else nx()})}
+   var prog=pool.p||function(){};for(var k=0;k<Math.min(n,list.length);k++)nx()})}
+ function saveGroup(g,row){
+  if(!window.caches)return;busy[g.k]=1;var bt=row.querySelector(".kob"),bar=row.querySelector(".kobar i"),st=row.querySelector(".kost");
+  bt.disabled=true;bt.textContent="Saving…";try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  caches.open(OC).then(function(c){
+   var todo=[],tot=g.u.length,fin=0,bad=0;
+   return Promise.all(g.u.map(function(u){return c.match(u).then(function(m){if(!m)todo.push(u);else fin++})})).then(function(){
+    function upd(){var p=tot?Math.round((fin+bad)/tot*100):100;bar.style.width=p+"%";st.textContent=(fin)+" of "+tot+" saved"+(bad?" · "+bad+" failed":"")}
+    upd();var q=todo.slice(),act=0,idx=0;
+    return new Promise(function(res){
+     function nx(){if(idx>=q.length){if(act===0)res();return}var u=q[idx++];act++;
+      fetch(u,{cache:"reload"}).then(function(r){if(!r.ok||r.status!==200)throw 0;return c.put(u,r).then(function(){fin++})}).catch(function(){bad++}).then(function(){act--;upd();nx()})}
+     if(!q.length)return res();for(var k=0;k<4;k++)nx()})}).then(function(){busy[g.k]=0;paintRow(g,row)})}).catch(function(){busy[g.k]=0;st.textContent="Saving stopped. Check your connection and try again.";bt.disabled=false;bt.textContent="Try again"})}
+ function removeGroup(g,row){caches.open(OC).then(function(c){return Promise.all(g.u.map(function(u){return c.delete(u)}))}).then(function(){paintRow(g,row)})}
+ function paintRow(g,row){
+  var bt=row.querySelector(".kob"),rm=row.querySelector(".kor"),bar=row.querySelector(".kobar i"),st=row.querySelector(".kost");
+  if(!window.caches){st.textContent="This browser cannot save files for offline use.";bt.hidden=true;return}
+  caches.open(OC).then(function(c){return have(g,c)}).then(function(n){
+   var all=n>=g.u.length;bar.style.width=(g.u.length?Math.round(n/g.u.length*100):0)+"%";
+   st.textContent=all?"Saved on this device ✓":n?n+" of "+g.u.length+" saved":"Not saved yet";
+   bt.disabled=false;bt.hidden=all;bt.textContent=n?"Finish saving":"Save for offline"+(g.b?" ("+mb(g.b)+")":"");rm.hidden=!n;row.classList.toggle("kfull",all)})}
+ function status(el){var on=navigator.onLine!==false;el.className="kofs "+(on?"kson":"ksoff");el.textContent=on?"● You are online":"● You are offline. Using the copy saved on this device."}
+ function close2(){if(dlg){dlg.remove();dlg=null;document.removeEventListener("keydown",esc)}}
+ function esc(e){if(e.key==="Escape")close2()}
+ window.kOff=function(){
+  if(dlg)return;
+  dlg=document.createElement("div");dlg.className="kofo";
+  var inst="";
+  if(standalone())inst="<p class='kog kok'>✅ You are using the installed app.</p>";
+  else if(!pkg())inst="<p class='kog'>You are viewing the quick-preview copy. The app that installs and works offline is on the full website.</p><a class='kob kolnk' href='https://jayrtabunan.github.io/learn-korean/'>Open the full website</a>";
+  else if(dp())inst="<p class='kog'>Put Learn Korean on your home screen. It opens like an app, without the browser bars.</p><button type='button' class='kob' id='kofI'>Install the app</button>";
+  else if(iosSafari())inst="<ol class='kos'><li>Tap the <strong>Share</strong> button (square with an arrow) at the bottom of Safari.</li><li>Scroll down and tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol>";
+  else if(ios())inst="<p class='kog'>On iPhone and iPad, installing only works in <strong>Safari</strong>. Open this page in Safari, then tap Share and Add to Home Screen.</p>";
+  else inst="<p class='kog'>Open your browser menu (<strong>⋮</strong> or <strong>⋯</strong>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>. On a computer, look for the install icon at the right end of the address bar.</p>";
+  dlg.innerHTML="<div class='kof' role='dialog' aria-modal='true' aria-labelledby='kofT'><button type='button' class='kofx' aria-label='Close'>×</button><h3 id='kofT'>Install the app and use it offline</h3><p id='kofSt'></p><div class='kosec'><h4>1. Install</h4>"+inst+"</div><div class='kosec'><h4>2. Save for offline</h4><p class='kog'>Do this once on Wi-Fi. After that, lessons, pictures and audio open with no internet.</p><div id='kofG'><p class='kog'>Checking what can be saved…</p></div></div><div class='kosec'><h4>3. Keep it up to date</h4><p class='kog'>The app updates itself when you are online. You can also check now.</p><button type='button' class='kob kalt' id='kofU'>Check for updates</button><p class='kog' id='kofV'></p></div></div>";
+  document.body.appendChild(dlg);document.addEventListener("keydown",esc);
+  var f=dlg.querySelector(".kofx");f.focus();f.onclick=close2;dlg.addEventListener("click",function(e){if(e.target===dlg)close2()});
+  var st=dlg.querySelector("#kofSt");status(st);var h=function(){if(dlg)status(st)};addEventListener("online",h);addEventListener("offline",h);
+  var bi=dlg.querySelector("#kofI");if(bi)bi.onclick=function(){installNow().then(function(ok){if(ok){close2()}})};
+  dlg.querySelector("#kofU").onclick=function(){var v=dlg&&dlg.querySelector("#kofV");if(v)v.textContent="Checking…";if(window.kUpdate)window.kUpdate(function(m){if(v)v.textContent=m});else if(v)v.textContent="Updates are checked on the full website."};
+  var gh=dlg.querySelector("#kofG");
+  if(!pkg()){gh.innerHTML="<p class='kog'>Offline saving is available on the full website.</p>";return}
+  groups().then(function(G){
+   if(!dlg)return;if(!G.length){gh.innerHTML="<p class='kog'>Nothing to save yet. Open the full website while online and try again.</p>";return}
+   gh.innerHTML="";G.forEach(function(g){var r=document.createElement("div");r.className="kor0";
+    r.innerHTML="<div class='kot'><b>"+E(g.t)+"</b><span>"+E(g.d)+"</span></div><div class='kobar'><i></i></div><div class='koro'><span class='kost'>Checking…</span><button type='button' class='kor' hidden>Remove</button></div><button type='button' class='kob'>Save for offline</button>";
+    gh.appendChild(r);r.querySelector(".kob").onclick=function(){saveGroup(g,r)};r.querySelector(".kor").onclick=function(){if(confirm("Remove the saved copy of this from the device?"))removeGroup(g,r)};paintRow(g,r)})})}
+ if(!pkg())return;
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__kdp=e;if(phone())setTimeout(function(){show("std")},4000)});
+ if(window.__kdp&&phone())setTimeout(function(){show("std")},4000);
+ addEventListener("appinstalled",function(){window.__kdp=null;close();snooze()});
+ if(iosSafari()&&!standalone())setTimeout(function(){show("ios")},6000);
+ window.kInstall=function(){window.kOff()};
 })();
 </script>
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})})}</script></body>

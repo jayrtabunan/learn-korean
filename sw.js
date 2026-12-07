@@ -1,7 +1,10 @@
-var V="lk-1796617665";
+var V="lk-1796621300",D="kn-lessons";
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(["./","offline.html","icon-192.png"]).catch(function(){})}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x.indexOf("kn-")!==0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
-self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET"||r.headers.has("range"))return;var u=new URL(r.url);if(u.origin!==location.origin||/(config\.js|version\.json)$/.test(u.pathname))return;
- var big=/\/(p|l|i\d)\/[^/]+$/.test(u.pathname);
- if(big){e.respondWith(caches.match(r).then(function(m){var f=fetch(r).then(function(x){if(x.ok){var c=x.clone();caches.open(V).then(function(h){h.put(r,c)})}return x}).catch(function(){return m});return m||f}));return}
- e.respondWith(fetch(r,{cache:"no-cache"}).then(function(x){if(x.ok){var c=x.clone();caches.open(V).then(function(h){h.put(r,c)})}return x}).catch(function(){return caches.match(r).then(function(m){return m||(r.mode==="navigate"?caches.match("./").then(function(h){return h||caches.match("offline.html")}):undefined)})}))});
+function put(n,r,x){if(x&&x.ok&&x.status===200){var c=x.clone();caches.open(n).then(function(h){h.put(r,c)}).catch(function(){})}return x}
+self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")return;var u=new URL(r.url);if(u.origin!==location.origin||/version\.json$/.test(u.pathname))return;
+ if(r.headers.has("range")){e.respondWith(caches.match(u.href).then(function(m){return m||fetch(r)}));return}
+ var img=/\/(i\d|la|vpack|voices)\/[^/]+$/.test(u.pathname);
+ if(img){e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(function(x){return put(D,r,x)})}));return}
+ var nav=r.mode==="navigate";
+ e.respondWith(fetch(r,{cache:"no-cache"}).then(function(x){put(/\/(p|l)\/[^/]+$/.test(u.pathname)?D:V,r,x);if(nav&&x.ok){var c=x.clone();caches.open(V).then(function(h){h.put("./",c)}).catch(function(){})}return x}).catch(function(){return caches.match(r).then(function(m){return m||(nav?caches.match("./").then(function(h){return h||caches.match("offline.html")}):undefined)})}))});
