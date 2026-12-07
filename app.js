@@ -1988,23 +1988,216 @@ function bdHtml(){var B=bdList(),n=B.filter(function(b){return b.ok}).length,sk=
  if(!Array.isArray(seen)){sl(sk,JSON.stringify(now))}else{var nw=B.filter(function(b){return b.ok&&seen.indexOf(b.id)<0});if(nw.length){sl(sk,JSON.stringify(now));bdToast(nw[0])}}
  return "<h3 class='hms'>Your badges <span class='bdn'>"+n+" of "+B.length+"</span></h3><div class='bdg'>"+B.map(function(b){return "<div class='bd2"+(b.ok?" ok":"")+"' title='"+esc(b.ds)+"'><span class='bdi' aria-hidden='true'>"+b.ic+"</span><strong>"+esc(b.nm)+"</strong><span class='bds'>"+(b.ok?"Earned":esc(b.ds))+"</span></div>"}).join("")+"</div>"}
 function bdToast(b){setTimeout(function(){var t=document.createElement("div");t.className="bdt";t.setAttribute("role","status");t.innerHTML="<span aria-hidden='true'>"+b.ic+"</span><div><strong>New badge: "+esc(b.nm)+"</strong><br><small>"+esc(b.ds)+"</small></div>";document.body.appendChild(t);setTimeout(function(){t.classList.add("out");setTimeout(function(){t.remove()},500)},4500)},600)}
+// ---------- Phase 1: learning paths, recent lessons, vocabulary and exam progress
+var PATHS=[{n:"Beginner",d:"Hangul, pronunciation, numbers, time and your first sentences",a:0,z:13,lv:"Beginner"},{n:"Intermediate",d:"Particles, questions, polite speech and joining ideas",a:14,z:29,lv:"Intermediate"},{n:"Advanced",d:"Everyday and workplace conversations, plus useful grammar patterns",a:30,z:54,lv:"EPS-TOPIK"}];
+function rcKey(){return "krc_"+String(CU&&CU.email||"").toLowerCase()}
+function rcGet(){try{var a=JSON.parse(gl(rcKey())||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function rcAdd(k){if(!CU)return;var a=rcGet().filter(function(x){return x.k!==k});a.unshift({k:k,t:Date.now()});sl(rcKey(),JSON.stringify(a.slice(0,8)))}
+function ago(t){var m=Math.round((Date.now()-t)/60000);if(m<1)return "just now";if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+" h ago";var d=Math.round(h/24);return d+(d===1?" day ago":" days ago")}
+var VSN=null,VSU="",VSI=null,vsTm=0;
+function vsKey(){return "kfs_"+String(CU&&CU.email||"").toLowerCase()}
+function vsLoad(){var u=String(CU&&CU.email||"");if(VSN&&VSU===u)return VSN;VSU=u;var n=(typeof W!=="undefined")?W.length:0;VSN=new Uint8Array(Math.ceil(n/8)||1);try{var s=gl(vsKey());if(s){var b=atob(s),i;for(i=0;i<b.length&&i<VSN.length;i++)VSN[i]=b.charCodeAt(i)}}catch(e){}return VSN}
+function vsSave(){if(!VSN)return;var s="",i;for(i=0;i<VSN.length;i++)s+=String.fromCharCode(VSN[i]);sl(vsKey(),btoa(s))}
+function vsCount(){var b=vsLoad(),n=0,i,x;for(i=0;i<b.length;i++){x=b[i];while(x){n+=x&1;x>>=1}}return n}
+function vsMark(txt){if(typeof W==="undefined"||!txt)return;if(!VSI){VSI={};W.forEach(function(w,i){(VSI[w[0]]=VSI[w[0]]||[]).push(i)})}var ix=VSI[txt];if(!ix)return;var b=vsLoad(),ch=0;ix.forEach(function(i){if(!(b[i>>3]&(1<<(i&7)))){b[i>>3]|=1<<(i&7);ch=1}});if(ch){clearTimeout(vsTm);vsTm=setTimeout(vsSave,1200)}}
+function vsWatch(){var ko=$("ko");if(!ko||ko.dataset.vs)return;ko.dataset.vs="1";var go=function(){if(CU&&$("v")&&$("v").classList.contains("show"))vsMark(ko.textContent.trim())};new MutationObserver(go).observe(ko,{childList:true,characterData:true,subtree:true});go()}
+function exScores(){var l=[];try{l=(window.__msAll?window.__msAll().l:[])}catch(e){}var rs=[],ls=[];l.forEach(function(x){if(x&&x.r!=null&&!isNaN(+x.r))rs.push(+x.r);if(x&&x.l!=null&&!isNaN(+x.l))ls.push(+x.l)});
+ function f(a){return a.length?{b:Math.max.apply(null,a),a:Math.round(a.reduce(function(m,v){return m+v},0)/a.length),n:a.length}:null}return {r:f(rs),l:f(ls)}}
+function p1Html(){
+ var o=lpGet(),nL=L.length,nd=lpCount(),nw=(typeof W!=="undefined")?W.length:0,vs=vsCount(),pl=nL?nd/nL:0,pv=nw?vs/nw:0,tot=Math.round((pl+pv)/2*100),ex=exScores();
+ var h=dcHtml()+p4Html()+"<h3 class='hms'>Learning paths</h3><div class='lpa'>"+PATHS.map(function(p,i){var n=0,k,nx=-1,len=p.z-p.a+1;for(k=p.a;k<=p.z;k++){if(o.d[k]>0)n++;else if(nx<0)nx=k}
+  var lab=n===0?"Start":n<len?"Continue":"Review lessons";return "<div class='pth'><div class='pt1'><span class='pnum'>"+(i+1)+"</span><strong>"+p.n+"</strong><span class='mu'>Lessons "+(p.a+1)+"–"+(p.z+1)+"</span></div><p class='mu'>"+esc(p.d)+"</p><div class='lpbar' role='progressbar' aria-valuemin='0' aria-valuemax='"+len+"' aria-valuenow='"+n+"' aria-label='"+p.n+" path progress'><i style='width:"+Math.round(n/len*100)+"%'></i></div><span class='mu pcn'>"+n+" of "+len+" lessons done</span><div class='pbt'><button type='button' class='hbtn p' data-ps='"+(nx<0?p.a:nx)+"'>"+lab+"</button><button type='button' class='hbtn' data-pf='"+p.lv+"'>Flashcards</button></div></div>"}).join("")+"</div>";
+ function sc(x,t){return x?"<strong>"+x.b+" <small>/ 100</small></strong><span>best "+t+" score · avg "+x.a+" · "+x.n+" test"+(x.n>1?"s":"")+"</span>":"<strong>None yet</strong><span>Take a mock test to see your "+t+" score</span>"}
+ h+="<h3 class='hms'>Total progress</h3><div class='hmk p1k'><div class='kpc'><strong>"+tot+"%</strong><span>overall (lessons and vocabulary)</span><div class='lpbar'><i style='width:"+tot+"%'></i></div></div><div class='kpc'><strong>"+vs.toLocaleString()+" <small>/ "+nw.toLocaleString()+"</small></strong><span>words studied in Flashcards</span><div class='lpbar'><i style='width:"+Math.round(pv*100)+"%'></i></div></div><div class='kpc'>"+sc(ex.r,"Reading")+"</div><div class='kpc'>"+sc(ex.l,"Listening")+"</div></div>";
+ var rc=rcGet().filter(function(x){return L[x.k]}).slice(0,5);
+ h+="<h3 class='hms'>Recently studied lessons</h3>"+(rc.length?"<div class='rcl'>"+rc.map(function(x){return "<button type='button' class='rcb' data-rc='"+x.k+"'><span class='ln'>"+(x.k+1)+"</span><span class='rct'>"+L[x.k][0].replace(/^\d+\.\s*/,"")+"</span><span class='mu'>"+ago(x.t)+"</span></button>"}).join("")+"</div>":"<p class='mu'>Lessons you open will appear here so you can jump back in.</p>");
+ return h}
+function p1Wire(S){
+ S.querySelectorAll("[data-ps]").forEach(function(b){b.onclick=function(){var k=+b.dataset.ps;goTab("l");setTimeout(function(){openLesson(k)},60)}});
+ S.querySelectorAll("[data-rc]").forEach(function(b){b.onclick=function(){var k=+b.dataset.rc;goTab("l");setTimeout(function(){openLesson(k)},60)}});
+ S.querySelectorAll("[data-pf]").forEach(function(b){b.onclick=function(){goTab("v");setTimeout(function(){var c=[].filter.call(document.querySelectorAll("#lvs [data-l]"),function(x){return x.textContent.trim().indexOf(b.dataset.pf)===0})[0];if(c)c.click()},80)}})}
+// ---------- Phase 2: flashcard marks, spaced repetition, mistakes, daily challenge
+var FMODE="all",FMS={n:{}};
+var BOX=[0,1,3,7,14,30,60];
+function fmKey(){return "kfm_"+String(CU&&CU.email||"").toLowerCase()}
+function fmGet(){if(FMS.u===fmKey())return FMS.n;FMS.u=fmKey();try{var o=JSON.parse(gl(fmKey())||"{}");FMS.n=(o&&typeof o==="object")?o:{}}catch(e){FMS.n={}}return FMS.n}
+function fmSave(){sl(fmKey(),JSON.stringify(FMS.n))}
+function fmRec(c,make){var k=xk(c),m=fmGet();if(!m[k]&&make)m[k]={};return m[k]||null}
+function fmIv(b){return BOX[Math.max(0,Math.min(6,b))]*864e5}
+function fmDur(ms){if(ms<36e5)return Math.max(1,Math.round(ms/6e4))+" min";var d=Math.round(ms/864e5);if(d<1)return Math.round(ms/36e5)+" h";if(d<30)return d+(d===1?" day":" days");return Math.round(d/30)+" mo"}
+function fmNext(r,g){var b=r&&r.b!=null?r.b:-1,nb,ms;
+ if(g==="again"){nb=0;ms=6e5}else if(g==="hard"){nb=Math.max(1,b);ms=Math.max(864e5,fmIv(nb)/2)}else if(g==="good"){nb=Math.min(6,b+1);if(nb<1)nb=1;ms=fmIv(nb)}else{nb=Math.min(6,Math.max(b,0)+2);if(nb<2)nb=2;ms=fmIv(nb)}
+ return {b:nb,ms:ms}}
+function fmRate(c,g){var r=fmRec(c,true),n=fmNext(r,g);r.b=n.b;r.due=Date.now()+n.ms;r.t=Date.now();r.r=(r.r||0)+1;if(g==="again"){r.l=(r.l||0)+1;r.m=1}else if(g==="good"||g==="easy"){if(n.b>=3)r.m=0}if(g==="easy")r.k=1;fmSave();return r}
+function fmOK(w){if(FMODE==="all")return true;var r=fmRec(w,false);if(!r)return false;
+ if(FMODE==="fav")return !!r.f;if(FMODE==="dif")return !!r.d;if(FMODE==="kn")return !!r.k;if(FMODE==="mis")return !!r.m;
+ if(FMODE==="due")return r.due!=null&&r.due<=Date.now();return true}
+function fmCounts(){var m=fmGet(),o={fav:0,dif:0,kn:0,due:0,mis:0},now=Date.now(),k;for(k in m){var r=m[k];if(r.f)o.fav++;if(r.d)o.dif++;if(r.k)o.kn++;if(r.m)o.mis++;if(r.due!=null&&r.due<=now)o.due++}return o}
+(function(){try{
+ if(typeof pool!=="function"||typeof load!=="function"||typeof show!=="function"||!$("v"))return;
+ var _pool=window.pool,_load=window.load,_show=window.show;
+ window.pool=function(){return _pool().filter(fmOK)};
+ window.load=function(){_load();if(FMODE==="due"&&cards.length){cards.sort(function(a,b){return (fmRec(a,false).due||0)-(fmRec(b,false).due||0)});i=0;_show();fmPaint()}else fmPaint()};
+ window.show=function(){_show();fmPaint()};
+ var anchor=$("autoex")&&$("autoex").parentNode;if(!anchor||$("fmBar"))return;
+ var bar=document.createElement("div");bar.id="fmBar";bar.className="fmb";
+ bar.innerHTML="<div class='fmm' id='fmModes' role='group' aria-label='Show words'></div><div class='fmr' id='fmAct' role='group' aria-label='Mark this word'></div><div class='fmr fmrt' id='fmRate' role='group' aria-label='How well did you know it?'></div><p class='mu fme' id='fmEmpty' hidden></p><button type='button' class='chip fmdc' id='fmDc'>🎯 Daily challenge · 10 words</button>";
+ anchor.insertAdjacentElement("afterend",bar);
+ $("fmDc").onclick=function(){dcOpen()};
+}catch(e){}})();
+var FMODES=[["all","All words"],["fav","★ Favorites"],["dif","⚠ Difficult"],["kn","✓ Known"],["due","🔁 Due"],["mis","✗ Mistakes"]];
+function fmPaint(){var bar=$("fmBar");if(!bar||!CU)return;var cn=fmCounts(),c=(typeof cards!=="undefined")?cards[i]:null,r=c?fmRec(c,false):null;
+ $("fmModes").innerHTML=FMODES.map(function(m){var n=m[0]==="all"?"":" <span class='fmn'>"+cn[m[0]]+"</span>";return "<button type='button' class='chip"+(FMODE===m[0]?" on":"")+"' data-fm='"+m[0]+"' aria-pressed='"+(FMODE===m[0])+"'>"+m[1]+n+"</button>"}).join("");
+ $("fmModes").querySelectorAll("[data-fm]").forEach(function(b){b.onclick=function(){FMODE=b.dataset.fm;cat=-1;var f=$("fc");if(f)f.classList.remove("flip");load()}});
+ var A=[["f","★ Favorite"],["d","⚠ Difficult"],["k","✓ Known"]];
+ $("fmAct").innerHTML=A.map(function(a){var on=!!(r&&r[a[0]]);return "<button type='button' class='chip fma"+(on?" on":"")+"' data-fa='"+a[0]+"' aria-pressed='"+on+"'"+(c?"":" disabled")+">"+a[1]+"</button>"}).join("");
+ $("fmAct").querySelectorAll("[data-fa]").forEach(function(b){b.onclick=function(){var cc=cards[i];if(!cc)return;var rr=fmRec(cc,true),k=b.dataset.fa;rr[k]=rr[k]?0:1;
+  if(k==="k"&&rr.k){rr.m=0;if(rr.b==null||rr.b<4){rr.b=4;rr.due=Date.now()+fmIv(4)}}if(k==="k"&&!rr.k&&rr.b>=4){rr.b=2;rr.due=Date.now()+fmIv(2)}
+  fmSave();if(FMODE!=="all"&&!fmOK(cc)){cards.splice(i,1);if(i>=cards.length)i=0;show()}else fmPaint()}});
+ var G=[["again","Again"],["hard","Hard"],["good","Good"],["easy","Easy"]];
+ $("fmRate").innerHTML="<span class='mu fmq'>How well did you know it?</span>"+G.map(function(g){var n=fmNext(r,g[0]);return "<button type='button' class='chip fmg fmg-"+g[0]+"' data-fg='"+g[0]+"'"+(c?"":" disabled")+"><b>"+g[1]+"</b><small>"+fmDur(n.ms)+"</small></button>"}).join("");
+ $("fmRate").querySelectorAll("[data-fg]").forEach(function(b){b.onclick=function(){var cc=cards[i];if(!cc)return;var rr=fmRate(cc,b.dataset.fg);try{vsMark(cc[0])}catch(e){}
+  var f=$("fc");if(f)f.classList.remove("flip");
+  if(FMODE==="due"||(FMODE==="mis"&&!rr.m)){cards.splice(i,1);if(i>=cards.length)i=0;show()}else{if(cards.length){i=(i+1)%cards.length}show()}}});
+ var em=$("fmEmpty");if(em){var none=!cards.length&&FMODE!=="all";em.hidden=!none;if(none)em.textContent=FMODE==="due"?"Nothing is due right now. Rate cards with Again / Hard / Good / Easy and they will come back at the right time.":FMODE==="mis"?"No mistakes to review. Words you rate Again, or miss in the daily challenge, appear here.":"No words here yet. Use the ★ ⚠ ✓ buttons under a card to add some."}}
+// daily challenge
+function dcKey(){return "kdc_"+String(CU&&CU.email||"").toLowerCase()}
+function dcGet(){var o={};try{o=JSON.parse(gl(dcKey())||"{}")}catch(e){}if(!o||typeof o!=="object"||!o.days)o={days:{}};return o}
+function dcStreak(o){var n=0,d=new Date();if(!o.days[dk(d)])d.setDate(d.getDate()-1);while(o.days[dk(d)]&&n<1000){n++;d.setDate(d.getDate()-1)}return n}
+function dcRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function dcWords(day,again){var R=dcRng(again?(Date.now()&0xffffff):(+day.replace(/-/g,"")||1));
+ var pool0=W.filter(function(w){return w[3]<3&&w[1]&&w[1].length<=40&&/[가-힣]/.test(w[0])});var seen={},uniq=pool0.filter(function(w){if(seen[w[0]])return false;seen[w[0]]=1;return true});
+ var fm=fmGet(),due=uniq.filter(function(w){var r=fm[xk(w)];return r&&(r.m||(r.due!=null&&r.due<=Date.now()))});
+ var out=[],used={};function take(a,n){var t=0,g=0;while(t<n&&g<400&&a.length){g++;var w=a[Math.floor(R()*a.length)];if(!used[w[0]]){used[w[0]]=1;out.push(w);t++}}}
+ if(!again)take(due,3);take(uniq,10-out.length);
+ return out.map(function(w){var opts=[w[1]],g=0,sameLv=uniq.filter(function(x){return x[3]===w[3]&&x[1]!==w[1]});while(opts.length<4&&g<300){g++;var x=(sameLv.length>20?sameLv:uniq)[Math.floor(R()*(sameLv.length>20?sameLv.length:uniq.length))];if(opts.indexOf(x[1])<0)opts.push(x[1])}
+  for(var j=opts.length-1;j>0;j--){var k=Math.floor(R()*(j+1)),t=opts[j];opts[j]=opts[k];opts[k]=t}
+  return {w:w,o:opts,a:opts.indexOf(w[1])}})}
+function dcOpen(again){if(!CU||typeof W==="undefined")return;var day=dk(),Q=dcWords(day,again),qi=0,sc=0,wrong=[],old=document.getElementById("kdc");if(old)old.remove();
+ var o=document.createElement("div");o.id="kdc";o.className="kdc";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Daily vocabulary challenge");document.body.appendChild(o);var prev=document.activeElement;
+ function close(){o.remove();document.removeEventListener("keydown",kd,true);try{prev&&prev.focus&&prev.focus()}catch(e){}if($("h")&&$("h").classList.contains("show"))renderHome();else fmPaint()}
+ function kd(e){if(e.key==="Escape"){e.stopPropagation();close()}}document.addEventListener("keydown",kd,true);
+ function box(h){o.innerHTML="<div class='kdb'><button type='button' class='kdx' aria-label='Close'>×</button>"+h+"</div>";o.querySelector(".kdx").onclick=close;var f=o.querySelector("button[data-o],button[data-nx],button[data-cl]");if(f)try{f.focus({preventScroll:true})}catch(e){}}
+ function ask(){var q=Q[qi];box("<p class='kdh'>Daily challenge · "+(qi+1)+" / "+Q.length+"</p><div class='lpbar' aria-hidden='true'><i style='width:"+Math.round(qi/Q.length*100)+"%'></i></div><div class='kdw' lang='ko'>"+esc(q.w[0])+"</div><button type='button' class='chip kds' data-sp='1'>🔊 Listen</button><p class='mu'>What does it mean?</p><div class='kdo'>"+q.o.map(function(t,k){return "<button type='button' class='kdop' data-o='"+k+"'>"+esc(t)+"</button>"}).join("")+"</div><div class='kdf' id='kdf' aria-live='polite'></div>");
+  o.querySelector("[data-sp]").onclick=function(){try{say(q.w[0])}catch(e){}};try{say(q.w[0])}catch(e){}
+  o.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){var k=+b.dataset.o,ok=k===q.a;o.querySelectorAll("[data-o]").forEach(function(x){x.disabled=true;if(+x.dataset.o===q.a)x.classList.add("kok");else if(x===b)x.classList.add("kno")});
+   var r=fmRec(q.w,true);try{vsMark(q.w[0])}catch(e){}
+   if(ok){sc++;r.b=Math.min(6,(r.b==null?0:r.b)+1);r.due=Date.now()+fmIv(Math.max(1,r.b));if(r.b>=3)r.m=0}else{wrong.push(q);r.m=1;r.l=(r.l||0)+1;r.b=0;r.due=Date.now()+6e5}r.t=Date.now();r.r=(r.r||0)+1;fmSave();
+   $("kdf").innerHTML=(ok?"<b class='kgood'>Correct!</b>":"<b class='kbad'>Not quite.</b> It means <b>"+esc(q.w[1])+"</b>.")+"<button type='button' class='hbtn p' data-nx='1'>"+(qi+1<Q.length?"Next ›":"See results")+"</button>";
+   var nx=o.querySelector("[data-nx]");nx.onclick=function(){qi++;if(qi<Q.length)ask();else done()};try{nx.focus({preventScroll:true})}catch(e){}}})}
+ function done(){var d=dcGet(),prevBest=d.days[day]&&d.days[day].s||0;if(!again||sc>prevBest)d.days[day]={s:sc,n:Q.length,t:Date.now()};if(!d.days[day])d.days[day]={s:sc,n:Q.length,t:Date.now()};sl(dcKey(),JSON.stringify(d));var st=dcStreak(d);
+  box("<p class='kdh'>Challenge complete</p><div class='kds2'>"+sc+" <small>/ "+Q.length+"</small></div><p class='mu'>"+(sc===Q.length?"Perfect score! 🎉":sc>=Q.length*0.7?"Great work!":"Good practice. The words you missed are saved for review.")+" Streak: "+st+" day"+(st===1?"":"s")+".</p>"+(wrong.length?"<h4 class='kdh2'>To review</h4><ul class='kdl'>"+wrong.map(function(q){return "<li><b lang='ko'>"+esc(q.w[0])+"</b> – "+esc(q.w[1])+"</li>"}).join("")+"</ul>":"")+"<div class='kdb2'>"+(wrong.length?"<button type='button' class='hbtn p' data-cl='mis'>Review mistakes</button>":"")+"<button type='button' class='hbtn' data-cl='again'>Practice again</button><button type='button' class='hbtn' data-cl='x'>Close</button></div>");
+  o.querySelectorAll("[data-cl]").forEach(function(b){b.onclick=function(){var a=b.dataset.cl;if(a==="again"){dcOpen(true)}else if(a==="mis"){close();goTab("v");setTimeout(function(){FMODE="mis";cat=-1;load()},80)}else close()}})}
+ ask()}
+function dcHtml(){var o=dcGet(),t=o.days[dk()],st=dcStreak(o),cn=fmCounts();
+ var h="<h3 class='hms'>Daily vocabulary challenge</h3><div class='dcc'><div class='dct'><strong>"+(t?"Today: "+t.s+" / "+t.n:"10 words, about 2 minutes")+"</strong><span class='mu'>"+(t?"Come back tomorrow for new words, or practise again now.":"Pick the right meaning. Words you miss go to your mistakes list.")+" "+(st?"🔥 "+st+"-day challenge streak.":"")+"</span></div><button type='button' class='hbtn p' id='dcGo'>"+(t?"Practise again":"Start challenge")+"</button></div>";
+ h+="<div class='fmh'>"+[["fav","★ Favorites"],["dif","⚠ Difficult"],["kn","✓ Known"],["due","🔁 Due for review"],["mis","✗ Mistakes"]].map(function(m){return "<button type='button' class='fmhb' data-hf='"+m[0]+"'><strong>"+cn[m[0]]+"</strong><span>"+m[1]+"</span></button>"}).join("")+"</div>";return h}
+function dcWire(S){var g=$("dcGo");if(g)g.onclick=function(){dcOpen(!!dcGet().days[dk()])};S.querySelectorAll("[data-hf]").forEach(function(b){b.onclick=function(){var m=b.dataset.hf;goTab("v");setTimeout(function(){FMODE=m;cat=-1;var f=$("fc");if(f)f.classList.remove("flip");load()},80)}})}
+function p2Wipe(){try{["kfm_","kdc_","kfs_","krc_"].forEach(function(p){dl(p+String(CU&&CU.email||"").toLowerCase())});FMS={n:{}};VSN=null}catch(e){}}
+// ---------- Phase 3: results dashboard + review filter; Phase 4: grammar, pronunciation, calendar
+function exAll(){var A=[];[["kmockh","CBT"],["kubth","UBT"]].forEach(function(p){var a=[];try{a=JSON.parse(gl(p[0])||"[]")}catch(e){}a.forEach(function(x){var old=p[1]==="UBT"&&x.max!==100,M=p[1]==="CBT"||old?200:100,S=p[1]==="CBT"||old?100:50;A.push({t:p[1],n:x.n,d:x.d,u:x.u,p:x.sc/M,r:x.r/S,l:x.l/S})})});A.sort(function(a,b){return a.d-b.d});return A}
+function pc(v){return Math.round(v*100)+"%"}
+function rdHtml(){var A=exAll();if(A.length<1)return "";var L=A.slice(-12),n=L.length,w=300,h=90,pt=L.map(function(a,i){return [n>1?10+i*(w-20)/(n-1):w/2,h-8-a.p*(h-20)]}),avg=function(k){return A.reduce(function(s,a){return s+a[k]},0)/A.length},r=avg("r"),l=avg("l"),pass=A.filter(function(a){return a.p>=.6}).length;
+ var line=pt.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" "),dots=pt.map(function(p,i){return "<circle cx='"+p[0].toFixed(1)+"' cy='"+p[1].toFixed(1)+"' r='3.5'><title>"+L[i].t+" "+pc(L[i].p)+"</title></circle>"}).join(""),y60=h-8-.6*(h-20);
+ return "<div class='rdb'><h4 class='mh'>Results dashboard</h4><div class='rdg'><div class='rdc'><b>"+A.length+"</b><span>tests taken</span></div><div class='rdc'><b>"+pc(Math.max.apply(null,A.map(function(a){return a.p})))+"</b><span>best score</span></div><div class='rdc'><b>"+pc(A.reduce(function(s,a){return s+a.p},0)/A.length)+"</b><span>average</span></div><div class='rdc'><b>"+pass+" / "+A.length+"</b><span>at 60% or higher</span></div></div>"+
+ "<div class='rdt'><span class='mu'>Score trend (last "+n+")</span><svg viewBox='0 0 "+w+" "+h+"' role='img' aria-label='Score trend over your last "+n+" mock tests'><line x1='0' x2='"+w+"' y1='"+y60+"' y2='"+y60+"' class='rdl'/><text x='2' y='"+(y60-3)+"' class='rdx'>60%</text>"+(n>1?"<path d='"+line+"' class='rdp'/>":"")+"<g class='rdd'>"+dots+"</g></svg></div>"+
+ "<div class='rds'><div><span>Reading average <b>"+pc(r)+"</b></span><i style='width:"+Math.round(r*100)+"%'></i></div><div><span>Listening average <b>"+pc(l)+"</b></span><i class='li' style='width:"+Math.round(l*100)+"%'></i></div></div><p class='mu'>"+(Math.abs(r-l)<.05?"Reading and listening are balanced.":(r<l?"Reading is your weaker section. Practise the reading questions.":"Listening is your weaker section. Practise the listening questions."))+"</p></div>"}
+function rvFilter(root){root.querySelectorAll("h4.mh").forEach(function(hd){if(!/^Review$/i.test(hd.textContent.trim())||hd.dataset.rf)return;hd.dataset.rf=1;var bar=document.createElement("div");bar.className="rvf";bar.setAttribute("role","group");bar.setAttribute("aria-label","Filter review");
+  bar.innerHTML=[["a","All"],["w","Wrong"],["n","Not answered"]].map(function(x,k){return "<button type='button' class='chip"+(k?"":" on")+"' data-rf='"+x[0]+"' aria-pressed='"+(k===0)+"'>"+x[1]+"</button>"}).join("");hd.insertAdjacentElement("afterend",bar);
+  bar.querySelectorAll("button").forEach(function(b){b.onclick=function(){bar.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});var m=b.dataset.rf;root.querySelectorAll("details.rv").forEach(function(d){var no=d.classList.contains("no"),na=/Not answered/.test(d.textContent.slice(0,60));d.hidden=m==="w"?!(no&&!na):m==="n"?!na:false})}})})}
+(function(){function wire(id,dash){var el=document.getElementById(id);if(!el)return;var busy=0;new MutationObserver(function(){if(busy)return;busy=1;try{if(dash&&!el.querySelector(".rdb")&&el.querySelector(".mres")&&!el.querySelector(".mbox")){var m=el.querySelector(".mres");m.insertAdjacentHTML("afterend",rdHtml())}rvFilter(el)}catch(e){}busy=0}).observe(el,{childList:true,subtree:true})}
+ wire("m",0);wire("u",0);wire("mr",1)})();
+// Phase 4: tools overlay
+function tlOpen(kind){if(!CU)return;var old=document.getElementById("ktl");if(old)old.remove();var o=document.createElement("div");o.id="ktl";o.className="kdc ktl";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");var prev=document.activeElement;document.body.appendChild(o);
+ function close(){try{if(window.__pr&&window.__pr.stop)window.__pr.stop()}catch(e){}o.remove();document.removeEventListener("keydown",kd,true);try{prev&&prev.focus&&prev.focus()}catch(e){}}
+ function kd(e){if(e.key==="Escape"){e.stopPropagation();close()}}document.addEventListener("keydown",kd,true);
+ var T={gram:["Grammar library","Key patterns for beginners and EPS-TOPIK",grHtml,grWire],pron:["Pronunciation practice","Listen, repeat and check yourself",prHtml,prWire],cal:["Study calendar","Your study days this month",caHtml,caWire]}[kind];
+ function paint(){o.innerHTML="<div class='kdb ktb'><button type='button' class='kdx' aria-label='Close'>×</button><h3 class='ktt'>"+T[0]+"</h3><p class='mu ktm'>"+T[1]+"</p><div id='ktc'>"+T[2]()+"</div></div>";o.querySelector(".kdx").onclick=close;T[3](o.querySelector("#ktc"),paint);var f=o.querySelector(".kdx");try{f.focus({preventScroll:true})}catch(e){}}
+ paint()}
+// grammar
+var GR=[
+["Particles","이/가","Marks the subject","Attach 이 after a consonant, 가 after a vowel.",[["학생이 와요.","haksaengi wayo.","The student is coming."],["친구가 있어요.","chinguga isseoyo.","I have a friend."]]],
+["Particles","은/는","Topic: “as for…”","은 after a consonant, 는 after a vowel. Used to introduce or contrast.",[["저는 학생이에요.","jeoneun haksaengieyo.","I am a student."],["김치는 매워요.","gimchineun maewoyo.","Kimchi is spicy."]]],
+["Particles","을/를","Marks the object","을 after a consonant, 를 after a vowel.",[["밥을 먹어요.","babeul meogeoyo.","I eat rice."],["커피를 마셔요.","keopireul masyeoyo.","I drink coffee."]]],
+["Particles","에","Place of existence, time, destination","Use with 있다/없다, 가다/오다 and time words.",[["학교에 가요.","hakgyoe gayo.","I go to school."],["일곱 시에 일어나요.","ilgop sie ireonayo.","I get up at seven."]]],
+["Particles","에서","Place where an action happens; “from”","Use for actions, not for existence.",[["회사에서 일해요.","hoesaeseo ilhaeyo.","I work at the company."],["집에서 왔어요.","jibeseo wasseoyo.","I came from home."]]],
+["Particles","도 / 와·과 / 하고","Also; and, with","도 replaces 은/는/이/가/을/를. 하고 is common in speech.",[["저도 가요.","jeodo gayo.","I am going too."],["빵하고 우유를 사요.","ppanghago uyureul sayo.","I buy bread and milk."]]],
+["Particles","(으)로","By means of; toward","으로 after a consonant (not ㄹ), 로 after a vowel or ㄹ.",[["버스로 가요.","beoseuro gayo.","I go by bus."],["오른쪽으로 가세요.","oreunjjogeuro gaseyo.","Please go to the right."]]],
+["Particles","에게/한테","To a person","한테 is more casual. The giver or receiver is a person or animal.",[["친구한테 전화해요.","chinguhante jeonhwahaeyo.","I call my friend."]]],
+["Particles","부터 / 까지","From … until …","Works for both time and place.",[["아홉 시부터 여섯 시까지 일해요.","ahop sibuteo yeoseot sikkaji ilhaeyo.","I work from nine to six."]]],
+["Being","이에요/예요","“to be” (polite)","이에요 after a consonant, 예요 after a vowel. Negative: 이/가 아니에요.",[["저는 한국 사람이에요.","jeoneun hanguk saramieyo.","I am Korean."],["이것은 책이 아니에요.","igeoseun chaegi anieyo.","This is not a book."]]],
+["Being","있어요/없어요","There is / there is not; have / do not have","Existence and possession.",[["돈이 없어요.","doni eopseoyo.","I do not have money."]]],
+["Verb endings","-아요/-어요","Polite present","Last vowel ㅏ/ㅗ → 아요, otherwise 어요, 하다 → 해요.",[["가요, 먹어요, 공부해요","gayo, meogeoyo, gongbuhaeyo","go, eat, study"]]],
+["Verb endings","-ㅂ니다/-습니다","Formal polite","Used in work, news and announcements. Vowel stem → ㅂ니다, consonant stem → 습니다.",[["감사합니다.","gamsahamnida.","Thank you."],["밥을 먹습니다.","babeul meokseumnida.","I eat a meal."]]],
+["Verb endings","-았/었어요","Past tense","Same vowel rule as -아요/-어요, then add ㅆ.",[["어제 영화를 봤어요.","eoje yeonghwareul bwasseoyo.","I watched a movie yesterday."]]],
+["Verb endings","-(으)ㄹ 거예요","Future or guess","Consonant stem → 을 거예요, vowel stem → ㄹ 거예요.",[["내일 갈 거예요.","naeil gal geoyeyo.","I will go tomorrow."]]],
+["Verb endings","-고 싶다","Want to","Attach to the verb stem.",[["한국에 가고 싶어요.","hanguge gago sipeoyo.","I want to go to Korea."]]],
+["Verb endings","-(으)세요","Polite request or honorific","Gives a polite command, or shows respect for the subject.",[["앉으세요.","anjeuseyo.","Please sit down."],["어디에 가세요?","eodie gaseyo?","Where are you going?"]]],
+["Verb endings","-아/어 주세요","Please do it for me","Used when asking a favour.",[["문을 열어 주세요.","muneul yeoreo juseyo.","Please open the door."]]],
+["Verb endings","-(으)ㄹ 수 있다/없다","Can / cannot","Ability or possibility.",[["한국어를 할 수 있어요.","hangugeoreul hal su isseoyo.","I can speak Korean."]]],
+["Verb endings","안 / 못","Not (will not / cannot)","Put 안 or 못 before the verb.",[["안 가요.","an gayo.","I do not go."],["못 먹어요.","mot meogeoyo.","I cannot eat."]]],
+["Connecting","-고","And, and then","Joins two actions or descriptions.",[["밥을 먹고 학교에 가요.","babeul meokgo hakgyoe gayo.","I eat and then go to school."]]],
+["Connecting","-지만","But","Contrasts two statements.",[["비싸지만 맛있어요.","bissajiman masisseoyo.","It is expensive but tasty."]]],
+["Connecting","-아서/어서","Because; and then","Reason or sequence. No past tense before it.",[["피곤해서 일찍 잤어요.","pigonhaeseo iljjik jasseoyo.","I was tired, so I slept early."]]],
+["Connecting","-(으)니까","Because (reason for a command)","Often followed by a request or suggestion.",[["비가 오니까 우산을 가져가세요.","biga onikka usaneul gajyeogaseyo.","It is raining, so take an umbrella."]]],
+["Connecting","-(으)ㄹ까요?","Shall we? / Do you think…?","Suggest an action or ask an opinion.",[["같이 갈까요?","gachi galkkayo?","Shall we go together?"]]],
+["Other","보다","Than","Marks the thing compared with.",[["오늘이 어제보다 추워요.","oneuri eojeboda chuwoyo.","Today is colder than yesterday."]]],
+["Other","Sino and native numbers","Two number systems","Sino (일, 이, 삼) for dates, money, minutes. Native (하나, 둘, 셋) for age, hours, counting things.",[["삼 월 오 일","sam wol o il","March 5th"],["세 시 삼십 분","se si samsip bun","3:30"]]]];
+function grHtml(){var cats=[];GR.forEach(function(g){if(cats.indexOf(g[0])<0)cats.push(g[0])});return "<label class='visually-hidden' for='grq'>Search grammar</label><input id='grq' class='grq' type='search' placeholder='Search patterns, e.g. because, 는, past' autocomplete='off'><div class='fmm grc' id='grc'>"+["All"].concat(cats).map(function(c,k){return "<button type='button' class='chip"+(k?"":" on")+"' data-gc='"+esc(c)+"'>"+esc(c)+"</button>"}).join("")+"</div><div id='grl'></div>"}
+function grWire(r){var cat0="All",q=$("grq");function list(){var t=q.value.trim().toLowerCase(),h=GR.filter(function(g){return(cat0==="All"||g[0]===cat0)&&(!t||(g[1]+" "+g[2]+" "+g[3]+" "+g[4].map(function(e){return e.join(" ")}).join(" ")).toLowerCase().indexOf(t)>-1)}).map(function(g,k){return "<details class='grd'><summary><b lang='ko'>"+esc(g[1])+"</b><span>"+esc(g[2])+"</span></summary><p>"+esc(g[3])+"</p>"+g[4].map(function(e,j){return "<div class='gre'><button type='button' class='sm' data-g='"+esc(e[0])+"' aria-label='Play example'>🔊</button><div><b lang='ko'>"+esc(e[0])+"</b><div class='mu'>"+esc(e[1])+"</div><div>"+esc(e[2])+"</div></div></div>"}).join("")+"</details>"}).join("");$("grl").innerHTML=h||"<p class='mu'>No patterns found.</p>";$("grl").querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){try{say(b.dataset.g)}catch(e){}}})}
+ q.oninput=list;r.querySelectorAll("[data-gc]").forEach(function(b){b.onclick=function(){cat0=b.dataset.gc;r.querySelectorAll("[data-gc]").forEach(function(x){x.classList.toggle("on",x===b)});list()}});list()}
+// pronunciation
+function prNorm(t){return String(t||"").replace(/[\s.,!?~'"·]/g,"")}
+function prSim(a,b){a=prNorm(a);b=prNorm(b);if(!a||!b)return 0;var m=[],i,j;for(i=0;i<=a.length;i++){m[i]=[i]}for(j=0;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-m[a.length][b.length]/Math.max(a.length,b.length)}
+function prSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function prHtml(){return "<div id='prb'></div>"}
+function prWire(r){var SR=prSR(),rec=null,item=null,res={};
+ function pick(){var p=W.filter(function(w){return w[3]<3&&w[1]&&/^[가-힣]{2,6}$/.test(w[0])});item=p[Math.floor(Math.random()*p.length)];draw()}
+ function stop(){try{rec&&rec.abort()}catch(e){}rec=null}window.__pr={stop:stop};
+ function draw(note){var s=res.s;r.querySelector("#prb").innerHTML="<div class='prw' lang='ko'>"+esc(item[0])+"</div><p class='mu prm'>"+esc(item[1])+"</p><div class='fmr'><button type='button' class='chip' id='prl'>🔊 Listen</button>"+(SR?"<button type='button' class='chip' id='prr'>🎤 Say it</button>":"")+"<button type='button' class='chip' id='prn'>Next word ›</button></div><div class='prf' aria-live='polite'>"+(note||"")+(s!=null?feedback(s):"")+"</div>"+(SR?"":"<p class='mu prm'>Your browser has no speech recognition, so listen, say the word out loud, then rate yourself:</p><div class='fmr'><button type='button' class='chip' data-pr='1'>Needs work</button><button type='button' class='chip' data-pr='2'>Close</button><button type='button' class='chip' data-pr='3'>Good</button></div>");
+  r.querySelector("#prl").onclick=function(){try{say(item[0])}catch(e){}};r.querySelector("#prn").onclick=function(){stop();res={};pick()};
+  r.querySelectorAll("[data-pr]").forEach(function(b){b.onclick=function(){res={s:+b.dataset.pr/3};try{vsMark(item[0])}catch(e){}draw()}});
+  var rb=r.querySelector("#prr");if(rb)rb.onclick=listen}
+ function feedback(s){return s>=.85?"<b class='kgood'>Excellent!</b>":s>=.5?"<b>Close.</b> Listen again and try once more.":"<b class='kbad'>Not quite.</b> Listen, then try again."}
+ function listen(){stop();try{rec=new SR();rec.lang="ko-KR";rec.maxAlternatives=3;rec.interimResults=false}catch(e){draw("Speech recognition could not start.");return}
+  var b=r.querySelector("#prr");if(b){b.textContent="🎤 Listening…";b.disabled=true}var got=false;
+  rec.onresult=function(e){got=true;var best=0,said="";for(var k=0;k<e.results[0].length;k++){var t=e.results[0][k].transcript,sc=prSim(t,item[0]);if(sc>=best){best=sc;said=t}}res={s:best};try{vsMark(item[0])}catch(x){}draw("<p class='mu'>I heard: <b lang='ko'>"+esc(said)+"</b></p>")};
+  rec.onerror=function(e){got=true;draw(e.error==="not-allowed"||e.error==="service-not-allowed"?"Microphone access is blocked. Allow the microphone in your browser, then try again.":e.error==="no-speech"?"I did not hear anything. Try again.":"Speech recognition is not available right now.")};
+  rec.onend=function(){if(!got&&rec)draw("I did not hear anything. Try again.")};
+  try{rec.start()}catch(e){draw("Speech recognition could not start.")}}
+ pick()}
+// calendar
+function caHtml(){return "<div id='cab'></div>"}
+function caWire(r){var d=new Date(),y=d.getFullYear(),m=d.getMonth(),sel=null;
+ function days(){var o={},k=kpGet(),i;for(i in k.d)if(k.d[i]>0)o[i]=(o[i]||{});for(i in k.d)if(k.d[i]>0)o[i].min=k.d[i];var dc=dcGet().days;for(i in dc){o[i]=o[i]||{};o[i].dc=dc[i]}
+  exAll().forEach(function(a){var q=dk(a.d);o[q]=o[q]||{};(o[q].ex=o[q].ex||[]).push(a)});return o}
+ function draw(){var D=days(),f=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),off=(f.getDay()+6)%7,td=dk(),h="<div class='cah'><button type='button' class='chip' id='cap' aria-label='Previous month'>‹</button><b>"+f.toLocaleString("en",{month:"long",year:"numeric"})+"</b><button type='button' class='chip' id='can' aria-label='Next month'>›</button></div><div class='cag' role='grid'>"+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(x){return "<span class='cad' role='columnheader'>"+x+"</span>"}).join("");
+  for(var i=0;i<off;i++)h+="<span></span>";var cnt=0,mins=0;
+  for(var j=1;j<=n;j++){var key=y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+j).slice(-2),x=D[key],on=!!x;if(on){cnt++;mins+=(x.min||0)}h+="<button type='button' class='cac"+(on?" on":"")+(key===td?" td":"")+(key===sel?" sl":"")+"' data-d='"+key+"' aria-label='"+key+(on?", studied":"")+"'>"+j+(x&&x.dc?"<i></i>":"")+"</button>"}
+  h+="</div><p class='mu cas'>"+cnt+" study day"+(cnt===1?"":"s")+" this month · "+mins+" min</p><div class='cai' aria-live='polite'>"+detail(D[sel],sel)+"</div>";
+  r.querySelector("#cab").innerHTML=h;r.querySelector("#cap").onclick=function(){m--;if(m<0){m=11;y--}sel=null;draw()};r.querySelector("#can").onclick=function(){m++;if(m>11){m=0;y++}sel=null;draw()};
+  r.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){sel=b.dataset.d;draw()}})}
+ function detail(x,k){if(!k)return "<span class='mu'>Select a day to see what you studied. A dot means you did the daily challenge.</span>";if(!x)return "<b>"+k+"</b><br><span class='mu'>No study recorded.</span>";var a=["<b>"+k+"</b>"];if(x.min)a.push("Studied "+x.min+" min");if(x.dc)a.push("Daily challenge "+x.dc.s+" / "+x.dc.n);(x.ex||[]).forEach(function(e){a.push(e.t+" mock test "+("0"+e.n).slice(-2)+": "+pc(e.p))});return a.join("<br>")}
+ draw()}
+function p4Html(){return "<h3 class='hms'>Study tools</h3><div class='fmh'>"+[["gram","📘 Grammar library"],["pron","🎤 Pronunciation practice"],["cal","📅 Study calendar"]].map(function(t){return "<button type='button' class='fmhb' data-tl='"+t[0]+"'><span style='font-size:15px;color:var(--tx);font-weight:600'>"+t[1]+"</span></button>"}).join("")+"</div>"}
+function p4Wire(S){S.querySelectorAll("[data-tl]").forEach(function(b){b.onclick=function(){tlOpen(b.dataset.tl)}})}
 function renderHome(){
  var S=$("h");if(!S||!CU)return;
  var first=String(CU.name||CU.email).trim().split(/\s+/)[0],d=new Date(),hr=d.getHours();
  var greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
  var ds="";try{ds=d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}catch(e){}
- var plan=CU.super?"Super Admin":CU.role,last=gl(LAST);if(!last||!tabOK(last)||last==="h")last="l";
+ var plan=CU.super?"Super Admin":CU.role,last=gl(LAST);if(!last||!tabOK(last)||last==="h")last="l";var lpCont=tabOK("l")&&lpCount()<L.length&&(last==="l"||lpCount()>0||lpGet().last>=0||!gl(LAST)),lpStart=lpCont&&lpCount()===0&&!(lpGet().last>=0);
  var nL=cnt(F.lessons,55),nC=cnt(F.conv,50),nM=cnt(F.m,50),nU=cnt(F.u,50),nF=(typeof W!=="undefined")?W.length:0,nl=!!CU.super;
  var stats=[["📖",nl?"All 55":nL+" / 55","lessons"],["🗂️",nl?"All "+nF.toLocaleString():nF.toLocaleString(),"flashcards"],["💬",nl?"All 70":(P.conv_eps?"All 70":nC+" / 70"),"conversation topics"],["👀",nl?"All 960":F.q+" / 960","reading questions"],["🎧",nl?"All 960":F.n+" / 960","listening questions"],["📝",nl?"All 100":(nM+nU)+" / 100","mock tests"]];
  var mods=TABS.filter(function(t){return t[0]!=="users"}).map(function(t){return t[0]});if(CU.super)mods.push("users");
  var locked=mods.filter(function(t){return !tabOK(t)});
  var h="<div class='hmw'><div class='hmt'><div><p class='hmd'>"+esc(ds)+"</p><h2 class='hmh'>"+greet+", "+esc(first)+" 👋</h2><p class='hmp'>Your plan <span class='hmb'>"+esc(plan)+"</span> · "+(CU.super?"No limits: every module unlocked":(mods.length-locked.length)+" of "+mods.length+" modules unlocked")+"</p></div>"+
-  "<div class='hma'><button type='button' class='hbtn p' id='hmGo'>Continue: "+esc(tabName(last))+" <span aria-hidden='true'>↗</span></button></div></div>"+
-  kpHtml()+rmHtml()+shHtml()+bdHtml()+"<h3 class='hms'>Your access</h3><div class='hmk'>"+stats.map(function(x){return "<div class='hmq'><span class='hqi'>"+x[0]+"</span><strong>"+esc(x[1])+"</strong><span>"+esc(x[2])+"</span></div>"}).join("")+"</div>"+
+  "<div class='hma'><button type='button' class='hbtn p' id='hmGo'>"+(lpCont?(lpStart?"Start Learning: Lesson 1":"Continue Learning: Lesson "+(lpNext()+1)):"Continue: "+esc(tabName(last)))+" <span aria-hidden='true'>↗</span></button></div></div>"+
+  kpHtml()+p1Html()+rmHtml()+shHtml()+bdHtml()+"<h3 class='hms'>Your access</h3><div class='hmk'>"+stats.map(function(x){return "<div class='hmq'><span class='hqi'>"+x[0]+"</span><strong>"+esc(x[1])+"</strong><span>"+esc(x[2])+"</span></div>"}).join("")+"</div>"+
   "<h3 class='hms'>Your modules</h3><div class='hmg'>"+mods.map(function(t){var e=DESC[t]||["•",tabName(t),""],ok=tabOK(t);return "<button type='button' class='hmc"+(ok?"":" off")+"' data-hm='"+t+"'><span class='hci'>"+e[0]+"</span><span class='hcb'><strong>"+esc(e[1])+"</strong><span>"+esc(e[2])+"</span></span><span class='hcs'>"+(ok?"Open ↗":"🔒 Locked")+"</span></button>"}).join("")+"</div>";
  if(locked.length)h+="<div class='hmu'><div><h3>Want more?</h3><p>"+(CU.role==="Basic"?"Upgrade to Pro for all 55 lessons, exam practice and mock tests, or Max for everything.":"Ask the administrator to unlock the remaining modules for your account.")+" Locked: "+esc(locked.map(function(t){return (DESC[t]||[0,tabName(t)])[1]}).join(", "))+".</p></div>"+(CU.super||CU.role==="Max"?"":"<button type='button' class='hbtn p' id='hmUp'>⬆ Upgrade plan</button>")+"</div>";
  h+="</div>";S.innerHTML=h;
- rmWire();shWire();var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;o.gt=Date.now();sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){goTab(last)};var kl=$("kpLes");if(kl)kl.onclick=function(){goTab("l");setTimeout(function(){openLesson(lpNext())},50)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
+ rmWire();shWire();try{p1Wire(S);dcWire(S);p4Wire(S);vsWatch()}catch(e){}var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;o.gt=Date.now();sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){if(lpCont){goTab("l");setTimeout(function(){openLesson(lpNext())},60)}else goTab(last)};var kl=$("kpLes");if(kl)kl.onclick=function(){goTab("l");setTimeout(function(){openLesson(lpNext())},50)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
  S.querySelectorAll("[data-hm]").forEach(function(b){b.onclick=function(){goTab(b.dataset.hm)}})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("nav button[data-t]");if(!b||!CU)return;var t=b.dataset.t;
  if(t==="l"){var ls=$("l");if(ls&&!ls.querySelector(".pg"))lessonList(true)}
@@ -2317,7 +2510,7 @@ document.addEventListener("click",function(e){
 },true);
 // lesson prev/next
 var _ol=window.openLesson;
-if(typeof _ol==="function"){window.openLesson=function(k){if(CU&&!F.lessons(k+1)){deny("This lesson");return}_ol(k)};try{openLesson=window.openLesson}catch(e){}}
+if(typeof _ol==="function"){window.openLesson=function(k){if(CU&&!F.lessons(k+1)){deny("This lesson");return}try{rcAdd(k)}catch(e){}_ol(k)};try{openLesson=window.openLesson}catch(e){}}
 // ---------- users tab
 function usersTab(){
  var nav=document.querySelector("nav"),b=nav.querySelector('button[data-t="users"]');
@@ -2463,7 +2656,7 @@ var busy=0,dirty=0,tm=0,lastSent="",SK="ksync_ok";
 function lpk(){return "klp_"+String(CU&&CU.email||"").toLowerCase()}
 
 function pidk(){return "ksp_"+String(CU&&CU.email||"").toLowerCase()}
-function wipeLocal(){var k=kpGet();k.d={};k.t={};sl(kpKey(),JSON.stringify(k));sl(lpk(),JSON.stringify({d:{}}));sl(msk(),JSON.stringify({mc:Date.now(),l:[],}));lastSent=""}
+function wipeLocal(){try{p2Wipe()}catch(e){}var k=kpGet();k.d={};k.t={};sl(kpKey(),JSON.stringify(k));sl(lpk(),JSON.stringify({d:{}}));sl(msk(),JSON.stringify({mc:Date.now(),l:[],}));lastSent=""}
 function msk(){return "ksm_"+String(CU&&CU.email||"").toLowerCase()}
 function msGet(){var o={};try{o=JSON.parse(gl(msk())||"{}")}catch(e){}if(!o||typeof o!=="object")o={};if(!Array.isArray(o.l))o.l=[];o.mc=+o.mc||0;return o}
 function msLocal(){var r=[];[["kmockh","CBT"],["kubth","UBT"]].forEach(function(p){var a=[];try{a=JSON.parse(gl(p[0])||"[]")}catch(e){}if(!Array.isArray(a))return;a.forEach(function(x){if(x&&x.d&&x.sc!=null)r.push({t:p[1],n:+x.n||0,d:+x.d,sc:+x.sc||0,v:x.v||"A"})})});return r}
@@ -2506,7 +2699,7 @@ fix();setInterval(fix,2500);document.addEventListener("click",function(){setTime
 /* nav groups */
 (function(){try{
 var nav=document.querySelector("nav");if(!nav||nav.querySelector(".ng"))return;
-var G=[["","Home",["h"]],["learn","Learn",["l","v","c","s1","s2","kn"]],["prac","Practice",["q","n","sib","sk"]],["test","Test",["m","u","mr"]]];
+var G=[["","Home",["h"]],["learn","Learn Korean",["l"]],["prac","Practice",["v","c"]],["eps","EPS-TOPIK",["s1","s2","q","n"]],["test","Examination",["m","u","mr"]],["tools","My Tools",["sib","sk","kn"]]];
 var f=document.createDocumentFragment();
 G.forEach(function(g){var d=document.createElement("div");d.className="ng ng-"+(g[0]||"home");d.setAttribute("role","group");d.setAttribute("aria-label",g[1]);
 if(g[0]){var l=document.createElement("span");l.className="ngl";l.setAttribute("aria-hidden","true");l.textContent=g[1];d.appendChild(l)}
@@ -2514,6 +2707,34 @@ g[2].forEach(function(t){var b=nav.querySelector('button[data-t="'+t+'"]');if(b)
 if(d.querySelector("button"))f.appendChild(d)});
 nav.insertBefore(f,nav.firstChild);
 }catch(e){}})();
+
+
+/* nav icons (Lucide-style, inline SVG) */
+(function(){try{
+var P={h:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+l:'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+v:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+c:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+s1:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+s2:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m9 9.5 2 2 4-4"/>',
+q:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+n:'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+m:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+u:'<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+mr:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+sib:'<path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+sk:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+kn:'<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+users:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'};
+function ic(){document.querySelectorAll("nav button[data-t]").forEach(function(b){if(b.querySelector("svg.lci"))return;var p=P[b.dataset.t];if(!p)return;var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","lci");s.setAttribute("aria-hidden","true");s.setAttribute("focusable","false");s.innerHTML=p;b.insertBefore(s,b.firstChild)})}
+ic();var nv=document.querySelector("nav");if(nv)new MutationObserver(function(){ic()}).observe(nv,{childList:true,subtree:true});
+}catch(e){}})();
+
+/* Noto Sans KR (self-hosted, loaded only after sign-in, package build only) */
+(function(){try{
+var done=0;function f(){if(done||!document.querySelector("link[rel=manifest]")||!document.getElementById("accA"))return;done=1;var st=document.createElement("style");
+st.textContent='@font-face{font-family:"Noto Sans KR";font-weight:400;font-style:normal;font-display:swap;src:local("Noto Sans KR"),local("NotoSansKR-Regular"),url(fonts/NotoSansKR-400.woff) format("woff");unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}@font-face{font-family:"Noto Sans KR";font-weight:700;font-style:normal;font-display:swap;src:local("Noto Sans KR Bold"),local("NotoSansKR-Bold"),url(fonts/NotoSansKR-700.woff) format("woff");unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}';document.head.appendChild(st)}
+setInterval(f,1500);f()}catch(e){}})();
 
 /* a11y: dialogs */
 (function(){try{
