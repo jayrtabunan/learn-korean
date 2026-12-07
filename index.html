@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796626662";window.KVER=V;
+<script>(function(){var V="1796629466";window.KVER=V;
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__kdp=e});
 try{var u0=new URL(location.href);if(u0.searchParams.has("v")){u0.searchParams.delete("v");history.replaceState(null,"",u0.pathname+u0.search+u0.hash)}}catch(e){}
 function wipe(){return Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("kn-")!==0}).map(function(k){return caches.delete(k)}))}):0]).catch(function(){})}
@@ -12,7 +12,7 @@ function chk(){if(navigator.onLine===false)return;get().then(function(j){if(!j||
 window.kUpdate=function(say){say=say||function(){};if(navigator.onLine===false)return say("You are offline. Updates need internet.");say("Checking…");get().then(function(j){if(j&&j.v&&j.v!==V){say("Updating…");go(j.v)}else say("You have the latest version.")}).catch(function(){say("Could not check. Try again when you have a good connection.")})};
 addEventListener("load",function(){chk();setInterval(chk,300000)});document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("focus",chk);addEventListener("online",chk);addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796626662"></script>
+<script src="config.js?v=1796629466"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
@@ -24,7 +24,7 @@ addEventListener("load",function(){chk();setInterval(chk,300000)});document.addE
 <meta property="og:type" content="website"><meta property="og:site_name" content="Learn Korean with AQI"><meta property="og:title" content="Learn Korean: Basic to Pro"><meta property="og:description" content="From the first letters to EPS-TOPIK exam practice: lessons, flashcards, conversations and mock tests.">
 <meta property="og:image" content="https://jayrtabunan.github.io/learn-korean/icon-512.png"><meta property="og:url" content="https://jayrtabunan.github.io/learn-korean/"><meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b1e33'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%237fb8ee' font-family='Malgun Gothic,Apple SD Gothic Neo,sans-serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1796626662">
+<link rel="stylesheet" href="style.css?v=1796629466">
 </head>
 <body>
 <main>
@@ -1962,7 +1962,7 @@ function doLogin(){
  var em=$("aEm").value.trim().toLowerCase(),pw=$("aPw").value,er=$("aEr"),go=$("aGo");er.textContent="";go.disabled=true;loader();
  rcall("salt",{email:em}).then(function(r){return hash(pw,r.salt).then(function(h){return rcall("login",{email:em,hash:h}).then(function(r2){return [r2,r.salt,h]})})})
  .then(function(x){var r2=x[0];go.disabled=false;if(!r2.ok){ldHide(0);er.textContent=r2.err||"Sign-in failed.";return}var u=adopt(r2,x[1],x[2]);startSession(u,$("aRm").checked,r2.token)})
- .catch(function(){go.disabled=false;doLoginLocal(true)})}
+ .catch(function(){go.disabled=false;ldHide(0);er.textContent="We could not reach the server. Check your internet connection and try again. If it keeps failing, reload the page."})}
 function doLoginLocal(net){
  var em=$("aEm").value.trim().toLowerCase(),pw=$("aPw").value,er=$("aEr"),go=$("aGo");
  if(Date.now()<until){er.textContent="Too many attempts. Please wait "+Math.ceil((until-Date.now())/1000)+" seconds.";return}
@@ -1992,7 +1992,7 @@ function doRegister(){
   var r=regs();r.push(u);sl(RKEY,JSON.stringify(r));DB.users.push(u);save();
   var tok=JSON.stringify({e:u.email,h:u.hash.slice(0,20)});sl(SES,tok);go.disabled=false;enter(u)
  }).catch(function(e){go.disabled=false;er.textContent=e&&e.message==="nocrypto"?"This browser cannot create accounts (secure connection needed).":"Could not create the account. Please try again."})}
-function resume(){var t=gs(SES)||gl(SES);if(!t)return null;try{var o=JSON.parse(t);var u=DB.users.filter(function(x){return x.email===o.e})[0];if(u&&u.active&&u.hash.slice(0,20)===o.h)return u}catch(e){}return null}
+function resume(){var t=gs(SES)||gl(SES);if(!t)return null;try{var o=JSON.parse(t);if(remote()&&!o.t){dl(SES);try{sessionStorage.removeItem(SES)}catch(e){}return null}var u=DB.users.filter(function(x){return x.email===o.e})[0];if(u&&u.active&&u.hash.slice(0,20)===o.h)return u}catch(e){}return null}
 function logout(){dl(SES);location.reload()}
 
 // ---------- Home dashboard
@@ -2156,9 +2156,10 @@ function copyText(t,btn){var ok=function(){if(btn){var o=btn.textContent;btn.tex
  function fallback(){var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}ta.remove()}}
 function planFor(tab){var pr=DB.roles.Pro;if(CU.role==="Pro")return "Max";if(!tab||(pr&&pr.tabs.indexOf(tab)>-1))return "Pro";return "Max"}
 var PAYCFG=null;
+var PAYLD=0;
 function upgradeModal(what,tab){
  if(!CU)return;
- if(remote()&&PAYCFG===null){PAYCFG=false;rcall("plans",{}).then(function(r){PAYCFG=r&&r.ok?r:false;if(document.querySelector(".upm"))upgradeModal(what,tab)}).catch(function(){PAYCFG=false})}var old=document.querySelector(".upm");if(old)old.remove();
+ if(remote()&&PAYCFG===null){PAYCFG=false;PAYLD=1;rcall("plans",{}).then(function(r){PAYCFG=r&&r.ok?r:false;PAYLD=0;if(document.querySelector(".upm"))upgradeModal(what,tab)}).catch(function(){PAYCFG=false;PAYLD=0;if(document.querySelector(".upm"))upgradeModal(what,tab)})}var old=document.querySelector(".upm");if(old)old.remove();
  var cur=CU.role,sug=planFor(tab),sel=RANK[sug]>RANK[cur]?sug:"Max",term="life";
  var o=document.createElement("div");o.className="upm";
  function cards(){return ["Pro","Max"].map(function(n){var P2=PLANS[n],have=RANK[n]<=RANK[cur];return "<button type='button' class='upc"+(n===sel?" sel":"")+(have?" have":"")+"' data-pl='"+n+"'"+(have?" disabled":"")+"><span class='upt'>"+n+(n===sug&&!have?" <em>Recommended</em>":"")+(have?" <em>"+(n===cur?"Your plan":"Included")+"</em>":"")+"</span><span class='ups'>"+esc(P2.tag)+"</span><ul>"+P2.pts.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></button>"}).join("")}
@@ -2173,12 +2174,13 @@ function upgradeModal(what,tab){
   o.querySelectorAll("[data-pl]").forEach(function(b){b.onclick=function(){sel=b.dataset.pl;var t=$("upCode")?$("upCode").value:"";draw();if($("upCode"))$("upCode").value=t}});
   if(remote()){var s1=o.querySelector(".ups1"),s2=o.querySelector(".ups2");if(s2)s2.remove();
    var cf=PAYCFG,hasPay=!!(cf&&(cf.paymongo||cf.paypal||(cf.manual&&Object.keys(cf.manual).length)));
-   function reqBox(){return "<p class='upm2' style='margin:12px 0 8px'>"+(hasPay?"Prefer to pay another way (bank transfer, cash)? Ask the administrator:":"We email the administrator. When it is approved your new modules unlock by themselves, no code needed.")+"</p><div class='upr'><button type='button' class='hbtn "+(hasPay?"s":"p")+"' id='upRq'>Send upgrade request</button></div><p class='uper' id='upEr' role='alert'></p>"}
+   function reqBox(){var fb=String((window.KCONFIG||{}).facebook||"").trim();if(fb&&!/^https:\/\//.test(fb))fb="";return "<p class='upm2' style='margin:12px 0 8px'>"+(hasPay?"Prefer to pay another way (bank transfer, cash) or need help? Contact the admin:":"To upgrade, contact the admin and we will unlock your plan:")+"</p><div class='upr'><a class='hbtn "+(hasPay?"s":"p")+"' id='upMl2' href='mailto:"+CONTACT+"?subject="+encodeURIComponent("Upgrade to "+sel)+"&body="+encodeURIComponent(msg())+"'>✉️ Email the admin</a>"+(fb?"<a class='hbtn "+(hasPay?"s":"p")+"' id='upFb' href='"+esc(fb)+"' target='_blank' rel='noopener'>💬 Message on Facebook</a>":"")+"</div><p class='upm2'>"+esc(CONTACT)+"</p><p class='uper' id='upEr' role='alert'></p>"}
    function bindReq(){var rq=$("upRq");if(!rq)return;rq.onclick=function(){var b=this,er=$("upEr");b.disabled=true;er.textContent="";
     rcall("upgrade",{t:curTok(),plan:sel}).then(function(r){if(!r.ok){b.disabled=false;if(r.auth){dl("kacc_s");location.reload();return}er.textContent=r.err||"Could not send the request.";return}
      o.querySelector(".upb").innerHTML="<button class='upx' type='button' aria-label='Close'>×</button><div class='upok'><div class='upe'>📨</div><h3>"+(r.pending?"Your request is already waiting":"Request sent!")+"</h3><p class='upl'>The administrator will review it. When it is approved, your new modules unlock automatically.</p><button class='hbtn p' id='upDn' type='button'>OK</button></div>";
      o.querySelector(".upx").onclick=function(){o.remove()};$("upDn").onclick=function(){o.remove()}}).catch(function(){b.disabled=false;er.textContent="Could not reach the server. Please try again."})}}
    if(s1){
+    if(PAYLD){s1.innerHTML="<p class='upn'>Loading payment options…</p>";return}
     if(hasPay&&(RANK[sel]>RANK[cur]||(RANK[sel]===RANK[cur]&&CU.until))){
      var mo=(cf.prices.month&&cf.prices.month.on&&cf.prices.month[sel])||null,canM=!!mo&&RANK[sel]>=RANK[cur]&&!(cur!=="Basic"&&!CU.until);if(!canM)term="life";
      var mt=term==="month"&&canM,pr=mt?mo:(cf.prices[sel]||{}),fxr=(cf.prices.fx&&cf.prices.fx.rate)||58,pp=Number(pr.PHP)>0?Number(pr.PHP):Math.ceil(Number(pr.USD)*fxr),ph=pp.toLocaleString(),us=Number(pr.USD).toFixed(2),trm=mt?mo.days+" days":"life";
@@ -2565,6 +2567,8 @@ if(vtok){showShared(vtok)}else if(u0){enter(u0)}else{showLogin()}
 var busy=0,dirty=0,tm=0,lastSent="",SK="ksync_ok";
 function lpk(){return "klp_"+String(CU&&CU.email||"").toLowerCase()}
 
+function pidk(){return "ksp_"+String(CU&&CU.email||"").toLowerCase()}
+function wipeLocal(){var k=kpGet();k.d={};k.t={};sl(kpKey(),JSON.stringify(k));sl(lpk(),JSON.stringify({d:{}}));sl(msk(),JSON.stringify({mc:Date.now(),l:[],}));lastSent=""}
 function msk(){return "ksm_"+String(CU&&CU.email||"").toLowerCase()}
 function msGet(){var o={};try{o=JSON.parse(gl(msk())||"{}")}catch(e){}if(!o||typeof o!=="object")o={};if(!Array.isArray(o.l))o.l=[];o.mc=+o.mc||0;return o}
 function msLocal(){var r=[];[["kmockh","CBT"],["kubth","UBT"]].forEach(function(p){var a=[];try{a=JSON.parse(gl(p[0])||"[]")}catch(e){}if(!Array.isArray(a))return;a.forEach(function(x){if(x&&x.d&&x.sc!=null)r.push({t:p[1],n:+x.n||0,d:+x.d,sc:+x.sc||0,v:x.v||"A"})})});return r}
@@ -2584,10 +2588,10 @@ function apply(m){var cur=gather(),mm=mergeObj(cur,m);var a=JSON.stringify(cur),
 function refreshUI(){var sec=document.querySelector("section.show"),ls=$("l");if(ls&&!ls.querySelector(".pg"))lessonList(true);if(sec&&sec.id==="h")renderHome()}
 function run(force){if(!remote()||!CU||busy)return Promise.resolve();var t=curTok();if(!t)return Promise.resolve();
  var d=JSON.stringify(gather());if(!force&&d===lastSent&&!dirty)return Promise.resolve();busy=1;dirty=0;
- return rcall("psave",{t:t,data:d}).then(function(r){busy=0;if(r&&r.ok&&r.data){lastSent=d;if(apply(r.data)){lastSent=JSON.stringify(gather());refreshUI()}}}).catch(function(){busy=0})}
+ return rcall("psave",{t:t,data:d,pid:gl(pidk())||""}).then(function(r){busy=0;if(r&&r.ok&&r.data){if(r.pid)sl(pidk(),r.pid);if(r.reset){wipeLocal();apply(r.data);lastSent=JSON.stringify(gather());refreshUI();try{toast("Your study progress was reset by the administrator.")}catch(e){}return}lastSent=d;if(apply(r.data)){lastSent=JSON.stringify(gather());refreshUI()}}}).catch(function(){busy=0})}
 window.__psync=function(slow){if(!remote()||!CU)return;dirty=1;if(slow){if(tm)return;tm=setTimeout(function(){tm=0;run()},45000);return}clearTimeout(tm);tm=setTimeout(function(){tm=0;run()},2500)};
 window.__psyncNow=function(){return run(true)};
-function bye(){if(!remote()||!CU||!document.hidden)return;var t=curTok();if(!t)return;try{fetch(API,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"psave",t:t,data:JSON.stringify(gather())})})}catch(e){}}
+function bye(){if(!remote()||!CU||!document.hidden)return;var t=curTok();if(!t)return;try{fetch(API,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"psave",t:t,data:JSON.stringify(gather()),pid:gl(pidk())||""})})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(document.hidden)bye();else run(true)});
 setInterval(function(){if(!document.hidden)run()},60000);
 })();
