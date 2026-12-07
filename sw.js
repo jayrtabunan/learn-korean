@@ -1,4 +1,4 @@
-var V="lk-1796621300",D="kn-lessons";
+var V="lk-1796625186",D="kn-lessons";
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(["./","offline.html","icon-192.png"]).catch(function(){})}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x.indexOf("kn-")!==0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 function put(n,r,x){if(x&&x.ok&&x.status===200){var c=x.clone();caches.open(n).then(function(h){h.put(r,c)}).catch(function(){})}return x}

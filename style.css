@@ -1146,3 +1146,4 @@ html[data-theme=light] .kapp{background:#e8f3fc;color:#0b2e52;border-color:#2f7b
 #kupd{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2700;max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#80b9e8;color:#09213a;border-radius:14px;font:600 15px 'DM Sans',sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 #kupd button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#09213a;color:#fff;font:700 14.5px 'DM Sans',sans-serif;cursor:pointer}
 .kof [hidden],.kinst [hidden]{display:none!important}
+.alMo{display:block;margin-top:4px;font-size:.78em;font-weight:500;opacity:.9}.kterm{margin:8px 0}.kterm .hbtn{flex:1;min-height:44px}
