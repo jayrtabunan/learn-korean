@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var V="1796602593";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("kn-")!==0}).map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="1796608164";window.KVER=V;function chk(){if(navigator.onLine===false)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==V&&sessionStorage.getItem("kv")!==j.v){sessionStorage.setItem("kv",j.v);var go=function(){location.reload()};Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("kn-")!==0}).map(function(k){return caches.delete(k)}))}):0]).then(go,go)}}).catch(function(){})}addEventListener("load",chk);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<script src="config.js?v=1796602593"></script>
+<script src="config.js?v=1796608164"></script>
 
 <script>document.documentElement.classList.add("acc-locked")</script>
 <script>(function(){try{var t=localStorage.getItem("ktheme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Learn Korean with AQI"><meta property="og:title" content="Learn Korean: Basic to Pro"><meta property="og:description" content="From the first letters to EPS-TOPIK exam practice: lessons, flashcards, conversations and mock tests.">
 <meta property="og:image" content="https://jayrtabunan.github.io/learn-korean/icon-512.png"><meta property="og:url" content="https://jayrtabunan.github.io/learn-korean/"><meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b1e33'/%3E%3Ctext x='32' y='43' font-size='32' font-weight='700' text-anchor='middle' fill='%237fb8ee' font-family='Malgun Gothic,Apple SD Gothic Neo,sans-serif'%3E%ED%95%9C%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=1796602593">
+<link rel="stylesheet" href="style.css?v=1796608164">
 </head>
 <body>
 <main>
@@ -126,14 +126,25 @@ function lpCount(){var o=lpGet(),n=0;for(var k in o.d)if(o.d[k]>0&&+k<L.length)n
 function lpNext(){var o=lpGet(),k;if(typeof o.last==="number"&&o.last>=0&&o.last<L.length&&!(o.d[o.last]>0))return o.last;for(k=0;k<L.length;k++)if(!(o.d[k]>0))return k;return typeof o.last==="number"?o.last:0}
 var OFFC="kn-lessons";
 function offOK(){try{return !!(window.caches&&L[0]&&L[0][1][0]&&String(L[0][1][0]).indexOf("data:")!==0)}catch(e){return false}}
-function offUrls(){var u=[];L.forEach(function(x,k){if(window.__lessonOK&&!window.__lessonOK(k))return;x[1].forEach(function(s){if(s&&String(s).indexOf("data:")!==0)u.push(new URL(s,location.href).href)})});return u}
+function offUrls(){var u=[];L.forEach(function(x,k){if(window.__lessonOK&&!window.__lessonOK(k))return;x[1].forEach(function(s){if(s&&String(s).indexOf("data:")!==0)u.push(new URL(s,location.href).href)});if(LAI&&LAI[k+1])u.push(new URL(laBase(k+1),location.href).href)});if(LAI)u.push(new URL("la/index.json",location.href).href);return u}
+var LAI=null,LAP=null;
+function laBase(n){return "la/L"+("0"+n).slice(-2)+".mp3"}
+function laLoad(){if(!offOK())return Promise.resolve(null);if(LAI)return Promise.resolve(LAI);if(LAP)return LAP;
+ LAP=fetch("la/index.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return caches.match("la/index.json").then(function(m){return m?m.json():null}).catch(function(){return null})}).then(function(j){LAP=null;if(j&&typeof j==="object")LAI=j;return LAI});return LAP}
+function laShow(k){var box=$("lau");if(!box)return;laLoad().then(function(ix){var b=$("lau");if(!b||!ix||!ix[k+1])return;
+ var url=new URL(laBase(k+1),location.href).href,mb=Math.max(0.1,Math.round(ix[k+1]/1048576*10)/10);
+ b.hidden=false;b.innerHTML="<button type='button' class='chip lapb' id='lapb'>🔊 Listen to this lesson</button><span class='mu' id='laps' role='status'>Teacher voice · "+mb+" MB</span><audio id='laa' controls preload='none' hidden></audio>";
+ var bt=$("lapb"),st=$("laps"),au=$("laa");
+ au.onerror=function(){st.textContent="Could not play the audio. Check your connection, or save lessons for offline use.";bt.hidden=false;bt.disabled=false;au.hidden=true};
+ bt.onclick=function(){bt.disabled=true;st.textContent="Loading…";
+  (window.caches?caches.open(OFFC).then(function(c){return c.match(url)}).then(function(m){return m?m.blob().then(function(bl){return URL.createObjectURL(bl)}):url}).catch(function(){return url}):Promise.resolve(url)).then(function(src){au.src=src;au.hidden=false;bt.hidden=true;st.textContent="Teacher voice";var p=au.play();if(p&&p.catch)p.catch(function(){})})}})}
 function offBox(){if(!offOK())return "";return "<div class='lpoff' id='lpoff'><div class='lpot'><strong>Offline lessons</strong><span class='mu' id='lpos' role='status'>Checking…</span><div class='lpbar' id='lpob' hidden><i></i></div></div><button type='button' class='chip' id='lpod'>⬇ Save for offline</button></div>"}
 function fmtMB(b){return b>=1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB"}
-function offWire(){var bx=$("lpoff");if(!bx)return;var st=$("lpos"),btn=$("lpod"),bar=$("lpob"),urls=offUrls(),busy=false;
- function status(){return caches.open(OFFC).then(function(c){return c.keys().then(function(ks){var have={};ks.forEach(function(r){have[r.url]=1});var n=urls.filter(function(u){return have[u]}).length;return {n:n,all:urls.length,c:c}})})}
+function offWire(){var bx=$("lpoff");if(!bx)return;var st=$("lpos"),btn=$("lpod"),bar=$("lpob"),urls=offUrls(),busy=false;laLoad().then(function(){if(LAI&&$("lpoff")===bx&&!busy){urls=offUrls();paint()}});
+ function status(){return caches.open(OFFC).then(function(c){return c.keys().then(function(ks){var have={};ks.forEach(function(r){have[r.url]=1});var n=urls.filter(function(u){return have[u]}).length,mb=0;urls.forEach(function(u){if(have[u])return;var m=u.match(/\/la\/L(\d+)\.mp3$/);mb+=m&&LAI&&LAI[+m[1]]?LAI[+m[1]]/1048576:(/\/la\/index\.json$/.test(u)?0:0.08)});return {n:n,all:urls.length,mb:mb,c:c}})})}
  function paint(){status().then(function(s){if(busy)return;if(!s.all){st.textContent="No lessons available on your plan.";btn.hidden=true;return}
-  if(s.n>=s.all){st.textContent="✓ All "+s.all+" lesson pages are saved. You can study without internet.";btn.textContent="Remove saved lessons";btn.dataset.m="rm"}
-  else{st.textContent=(s.n?s.n+" of "+s.all+" pages saved. ":"Study lessons without internet. ")+"Save "+(s.n?"the rest":"all "+s.all+" pages")+" on this device (about "+Math.round((s.all-s.n)*0.08*10)/10+" MB).";btn.textContent=s.n?"⬇ Finish saving":"⬇ Save for offline";btn.dataset.m="dl"}
+  if(s.n>=s.all){st.textContent="✓ Everything is saved ("+(LAI?"lesson pages and teacher audio":"all "+s.all+" lesson pages")+"). You can study without internet.";btn.textContent="Remove saved lessons";btn.dataset.m="rm"}
+  else{st.textContent=(s.n?s.n+" of "+s.all+" files saved. ":"Study lessons without internet. ")+"Save "+(s.n?"the rest":"all "+s.all+(LAI?" lesson pages and audio files":" pages"))+" on this device (about "+Math.round(s.mb*10)/10+" MB).";btn.textContent=s.n?"⬇ Finish saving":"⬇ Save for offline";btn.dataset.m="dl"}
   btn.hidden=false}).catch(function(){st.textContent="Offline saving is not available in this browser.";btn.hidden=true})}
  btn.onclick=function(){if(busy)return;
   if(btn.dataset.m==="rm"){caches.delete(OFFC).then(paint);return}
@@ -153,14 +164,15 @@ function lessonList(keep){
 }
 function openLesson(k){
  var x=L[k],o=lpGet();o.last=k;o.lt=Date.now();lpSet(o);var dn=o.d[k]>0;
- $("l").innerHTML="<div class='lh'><button class='chip' id='lb'>← All lessons</button><div class='ctl' style='margin:0'><button class='chip' id='lp'"+(k?"":" disabled")+">‹ Prev</button><button class='chip' id='ln2'"+(k<L.length-1?"":" disabled")+">Next ›</button></div></div><h2 class='lt'>"+x[0]+"</h2>"+x[1].map(function(u){return "<div class='zw'><img class='pg' loading='lazy' alt='lesson page' src='"+u+"'></div>"}).join("")+"<p class='mu'>Tap a page to zoom in or out.</p><div class='lpdone'><button class='chip"+(dn?" on":"")+"' id='lpd' aria-pressed='"+dn+"'>"+(dn?"✓ Completed (tap to undo)":"Mark lesson complete")+"</button>"+(k<L.length-1?"<button class='chip lpgo' id='lpn'>"+(dn?"Next lesson ›":"Complete & next lesson ›")+"</button>":"")+"</div>";
+ $("l").innerHTML="<div class='lh'><button class='chip' id='lb'>← All lessons</button><div class='ctl' style='margin:0'><button class='chip' id='lp'"+(k?"":" disabled")+">‹ Prev</button><button class='chip' id='ln2'"+(k<L.length-1?"":" disabled")+">Next ›</button></div></div><h2 class='lt'>"+x[0]+"</h2><div class='lau' id='lau' hidden></div>"+x[1].map(function(u){return "<div class='zw'><img class='pg' loading='lazy' alt='lesson page' src='"+u+"'></div>"}).join("")+"<p class='mu'>Tap a page to zoom in or out.</p><div class='lpdone'><button class='chip"+(dn?" on":"")+"' id='lpd' aria-pressed='"+dn+"'>"+(dn?"✓ Completed (tap to undo)":"Mark lesson complete")+"</button>"+(k<L.length-1?"<button class='chip lpgo' id='lpn'>"+(dn?"Next lesson ›":"Complete & next lesson ›")+"</button>":"")+"</div>";
  $("lb").onclick=lessonList;
  $("lp").onclick=function(){openLesson(k-1)};
  $("ln2").onclick=function(){openLesson(k+1)};
  $("lpd").onclick=function(){var p=lpGet();p.d[k]=p.d[k]>0?-Date.now():Date.now();lpSet(p);openLesson(k);window.scrollTo(0,document.body.scrollHeight)};
  var nb=$("lpn");if(nb)nb.onclick=function(){var p=lpGet();p.d[k]=Date.now();lpSet(p);openLesson(k+1)};
  document.querySelectorAll(".pg").forEach(function(g){g.onclick=function(){g.classList.toggle("z")}});
- window.scrollTo(0,0);
+ try{laShow(k)}catch(e){}
+  window.scrollTo(0,0);
 }
 lessonList();
 // flashcards
@@ -1704,7 +1716,7 @@ function tick(){if(!el||!el.isConnected){return}if(playing){var e=performance.no
 el.querySelector(".kdbar i").style.width=(e/D*100)+"%";var tot=P.length*D,at=cur*D+e;el.querySelector(".kdt").textContent=fmt(at)+" / "+fmt(tot)}raf=requestAnimationFrame(tick)}
 function fmt(ms){var s=Math.floor(ms/1000);return"0:"+(s<10?"0":"")+s}
 function mount(host){cancelAnimationFrame(raf);build(host);playing=true;go(0);tick()}
-css();window.KDEMO={mount:mount};
+css();function pause(){if(playing){playing=false;paused=performance.now()-t0}}function play(){if(!playing){playing=true;t0=performance.now()-paused}}window.KDEMO={mount:mount,pause:pause,play:play};
 })();
 
 
@@ -1809,14 +1821,68 @@ function trailerMount(root){
  function show(i){idx=i;st.innerHTML=S[i][1];st.className="trs sc"+i;w.classList.remove("fl");void w.offsetWidth;w.classList.add("fl");
   st.querySelectorAll("[data-n]").forEach(function(b){var n=+b.dataset.n,t0=performance.now(),D=900;(function f(t){var p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);b.textContent=Math.round(n*e).toLocaleString();if(p<1)requestAnimationFrame(f)})(t0)})}
   function at(e){var c=0;for(var i=0;i<S.length;i++){if(e<c+S[i][0])return i;c+=S[i][0]}return S.length-1}
- function tick(t){if(!playing)return;var dt=t-last;last=t;if(dt>200)dt=16;if(visible&&!document.hidden)el+=dt;if(el>=total){el=0;idx=-1}
+ function tick(t){if(!playing||!w.isConnected)return;var dt=t-last;last=t;if(dt>200)dt=16;if(visible&&!document.hidden)el+=dt;if(el>=total){if(root.__end){playing=false;root.__end();return}el=0;idx=-1}
   var i=at(el);if(i!==idx)show(i);pb.style.width=(el/total*100).toFixed(1)+"%";var s=Math.floor(el/1000);tc.textContent="● PREVIEW 00:"+("0"+s).slice(-2);raf=requestAnimationFrame(tick)}
  function play(){if(playing)return;playing=true;last=performance.now();bp.textContent="❚❚";bp.setAttribute("aria-label","Pause preview");raf=requestAnimationFrame(tick)}
  function pause(){playing=false;cancelAnimationFrame(raf);bp.textContent="▶";bp.setAttribute("aria-label","Play preview")}
  bp.onclick=function(){hold=true;if(playing)pause();else play()};
  br.onclick=function(){hold=false;el=0;idx=-1;if(!playing)play()};
  try{new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&!hold&&!reduce&&!playing)play()},{threshold:.25}).observe(root)}catch(e){}
- if(reduce){show(S.length-1);pb.style.width="100%";tc.textContent="● PREVIEW";pause()}else{show(0);play()}}
+ root.__prog=function(){return Math.min(1,el/total)};root.__ctl={play:play,pause:pause};if(reduce){show(S.length-1);pb.style.width="100%";tc.textContent="● PREVIEW";pause()}else{show(0);play()}}
+/* ---- showcase slideshow (login right panel) ---- */
+var SHW=[
+ {k:"pv",n:"Preview",ic:"▶",c:"The whole course in 16 seconds.",tr:1},
+ {k:"ls",n:"Lessons",ic:"📖",d:7500,c:"55 step-by-step lessons. Tick each one off and your progress follows you to every device.",h:function(){return "<div class='shsbar'>📖 Lessons<em>Lesson 3 of 55</em></div><div class='shsg'><div class='shls'><p data-at='200'><b>1</b>Korean Alphabet<u>✓</u></p><p data-at='500'><b>2</b>Rules of Pronunciation<u>✓</u></p><p data-at='800' class='cur'><b>3</b>Uses of 이다 &amp; 아니다</p><p data-at='1100'><b>4</b>Sino Korean Numbers</p></div><div class='shpg'><h4 data-at='900'>이다 · “to be”</h4><p class='shln' data-at='1700'>학생<i>이에요</i><span>I am a student</span></p><p class='shln' data-at='2500'>의사<i>예요</i><span>I am a doctor</span></p><p class='shln' data-at='3300'>선생님<i>이에요</i><span>I am a teacher</span></p><div class='shbt' data-at='4300'>✓ Complete &amp; next ›</div><div class='shpbr' data-at='5200'><i data-w='6'></i></div><small data-at='5200'>3 of 55 lessons done</small></div></div>"}},
+ {k:"fc",n:"Flashcards",ic:"🗂️",d:7500,c:"7,340 flashcards with a teacher voice. Flip, listen, repeat.",h:function(){return "<div class='shsbar'>🗂️ Flashcards<em><span data-at='300' data-n='7340'>0</span> cards</em></div><div class='fcw'><div class='shfc' data-at='2300'><div class='shfi'><div class='shff'>사랑<small>sarang</small></div><div class='shfb'>love<small>🔊 사랑 · sarang</small></div></div></div><div class='shsc' data-at='500'><span>Beginner</span><span>Intermediate</span><span>EPS-TOPIK</span></div><div class='shbt sm' data-at='4300'>🔊 Listen</div><div class='shdt' data-at='5200'><i class='on'></i><i></i><i></i><i></i></div></div>"}},
+ {k:"cv",n:"Conversation",ic:"💬",d:8000,c:"Real dialogues for work, shops and daily life, read by a teacher.",h:function(){return "<div class='shsbar'>💬 Conversation<em>Topic 1 · Greetings</em></div><div class='cvw'><div class='shbb l' data-at='300'>안녕하세요? 이름이 뭐예요?<small>Hello. What is your name?</small></div><div class='shbb r' data-at='1900'>저는 민수예요.<small>I am Minsu.</small></div><div class='shbb l' data-at='3500'>만나서 반갑습니다!<small>Nice to meet you!</small></div><div class='shvo' data-at='5000'><i></i><i></i><i></i><i></i><i></i><i></i><i></i>Teacher voice</div></div>"}},
+ {k:"q9",n:"960 Questions",ic:"👀",d:7500,c:"Reading and listening practice with instant answers and explanations.",h:function(){return "<div class='shsbar'>👀 960 Questions<em>Reading · <span data-at='200' data-n='12'>0</span> / 480</em></div><div class='qw'><div class='shtm on'><i></i></div><p class='shqq' data-at='300'>What does <b>학교</b> mean?</p><div class='shqo'><p data-at='900'><b>A</b>school</p><p data-at='1200'><b>B</b>friend</p><p data-at='1500'><b>C</b>water</p><p data-at='1800'><b>D</b>bus</p></div><div class='shok' data-at='3500'>✓ Correct! 학교 = school</div><div class='shvo' data-at='4800'><i></i><i></i><i></i><i></i><i></i><i></i><i></i>Listening</div></div>"}},
+ {k:"bk",n:"Book 1 & 2",ic:"📘",d:7000,c:"Both EPS-TOPIK books, summarized chapter by chapter.",h:function(){return "<div class='shsbar'>📘 Book 1 &amp; 2<em>EPS-TOPIK</em></div><div class='bkw'><div class='bkc'><div class='shcv' data-at='200'><b>BOOK</b><i>1</i></div><div class='shcv b2' data-at='700'><b>BOOK</b><i>2</i></div></div><ul><li data-at='1500'>Chapter summaries</li><li data-at='2300'>Key vocabulary</li><li data-at='3100'>Grammar points</li><li data-at='3900'>Practice sentences</li></ul></div>"}},
+ {k:"mk",n:"Mock tests",ic:"📝",d:8500,c:"100 timed CBT and UBT mock tests, plus a saved score history.",h:function(){return "<div class='shsbar'>📝 Mock tests<em>CBT Mock Test 7</em></div><div class='mkw'><div class='shtm on slow'><i></i></div><div class='shmg'>"+(function(){var s="";for(var i=0;i<20;i++)s+="<span data-at='"+(300+i*140)+"'>"+(i+1)+"</span>";return s})()+"</div><div class='shrs' data-at='4200'><b><span data-at='4300' data-n='82'>0</span>%</b><em>PASS</em><small>Score saved to your history</small></div></div>"}},
+ {k:"si",n:"Self intro",ic:"🎤",d:8000,c:"Build your own Korean self-introduction and hear it spoken.",h:function(){return "<div class='shsbar'>🎤 Self Intro<em>Builder</em></div><div class='siw'><div class='shsf'><label>Name</label><span data-at='300' data-type='Maria'></span></div><div class='shsf'><label>From</label><span data-at='1300' data-type='Philippines'></span></div><div class='shsf'><label>Job</label><span data-at='2700' data-type='Welder'></span></div><div class='shsx' data-at='3800'>안녕하세요.<br>저는 마리아입니다.<br>필리핀에서 왔습니다.<br>용접공입니다. 잘 부탁드립니다.</div><div class='shbt sm' data-at='5600'>🔊 Play</div></div>"}},
+ {k:"st",n:"Skill test",ic:"🧪",d:7000,c:"Match the tool, the word and the sound, like the real EPS skill test.",h:function(){return "<div class='shsbar'>🧪 Skill Test<em>Tools</em></div><div class='stw'><p class='shqq' data-at='200'>Which one is <b>망치</b>?</p><div class='shtl'><div data-at='700'>🪚<small>톱</small></div><div data-at='1000' class='pick'>🔨<small>망치</small></div><div data-at='1300'>🔧<small>렌치</small></div><div data-at='1600'>🪛<small>드라이버</small></div></div><div class='shok' data-at='3300'>✓ 망치 = hammer</div><div class='shpbr' data-at='4300'><i data-w='60'></i></div><small data-at='4300'>Question 3 of 5</small></div>"}},
+ {k:"pl",n:"Plans",ic:"⭐",d:19500,c:"Start free, then pick Pro or Max whenever you are ready.",pl:1}];
+function showMount(host){
+ if(!host||host.dataset.shw)return;host.dataset.shw="1";
+ var N=SHW.length,cur=0,t=0,playing=true,visible=true,hold=false,raf=0,last=0,rm=false,root,st,pi,tot;
+ try{rm=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+ if(rm)playing=false;
+ host.innerHTML="<div class='shw"+(rm?" rm":"")+"' role='group' aria-label='Course preview slideshow: trailer, then one short video for each part of the course, then the plans'><div class='shh'><i></i><i></i><i></i><span>Preview · What is inside</span><em class='shn'></em></div><div class='shst'></div><div class='shcap' aria-live='off'></div><div class='shch'>"+SHW.map(function(s,i){return "<button type='button' class='shc' data-i='"+i+"' aria-label='"+s.n.replace(/&/g,"and")+"'><span aria-hidden='true'>"+s.ic+"</span>"+s.n+"</button>"}).join("")+"</div><div class='shk'><button type='button' class='shb pv' aria-label='Previous video'>‹</button><button type='button' class='shb pp' aria-label='Pause slideshow'>❚❚</button><button type='button' class='shb nx' aria-label='Next video'>›</button><div class='shpb' aria-hidden='true'><i></i></div></div></div>";
+ root=host.querySelector(".shw");st=root.querySelector(".shst");pi=root.querySelector(".shpb i");tot=root.querySelector(".shn");
+ var pp=root.querySelector(".pp");
+ function setPP(){pp.textContent=playing?"❚❚":"▶";pp.setAttribute("aria-label",playing?"Pause slideshow":"Play slideshow")}
+ function act(e){e.classList.add("on");
+  if(e.dataset.n){var n=+e.dataset.n,t0=performance.now();(function f(x){var p=Math.min(1,(x-t0)/1000);e.textContent=Math.round(n*(1-Math.pow(1-p,3))).toLocaleString();if(p<1&&e.isConnected)requestAnimationFrame(f)})(t0)}
+  if(e.dataset.type){var s=e.dataset.type,i=0;(function f(){if(!e.isConnected)return;e.textContent=s.slice(0,++i);if(i<s.length)setTimeout(f,70)})()}
+  e.querySelectorAll("[data-w]").forEach(function(b){setTimeout(function(){b.style.width=b.dataset.w+"%"},30)});
+  if(e.dataset.w)setTimeout(function(){e.style.width=e.dataset.w+"%"},30)}
+ function render(i){
+  cur=i;t=0;var s=SHW[i];st.className="shst "+s.k;st.innerHTML="";pi.style.width="0";
+  root.querySelector(".shcap").innerHTML="<b>"+s.n.replace(/&/g,"&amp;")+"</b> "+s.c;tot.textContent=(i+1)+" / "+N;
+  root.querySelectorAll(".shc").forEach(function(b,j){var on=j===i;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});
+  var cb=root.querySelector(".shc.on");if(cb&&cb.scrollIntoView&&cb.parentNode.scrollWidth>cb.parentNode.clientWidth){try{cb.parentNode.scrollTo({left:cb.offsetLeft-20,behavior:"smooth"})}catch(e){}}
+  if(s.tr){var r=document.createElement("div");r.className="shT";st.appendChild(r);r.__end=function(){if(!hold)go((cur+1)%N)};trailerMount(r);if(!playing&&r.__ctl)r.__ctl.pause()}
+  else if(s.pl){var d=document.createElement("div");d.className="shP";st.appendChild(d);if(window.KDEMO){KDEMO.mount(d);if(!playing)KDEMO.pause()}}
+  else{var m=document.createElement("div");m.className="shs";m.innerHTML="<div class='shi'>"+s.h()+"</div>";st.appendChild(m);if(rm)m.querySelectorAll("[data-at]").forEach(function(e){act(e);if(e.dataset.type)e.textContent=e.dataset.type;if(e.dataset.n)e.textContent=(+e.dataset.n).toLocaleString()})}}
+ function go(i){render((i+N)%N)}
+ function tick(x){
+  if(!root.isConnected)return;
+  var dt=x-last;last=x;if(dt>200)dt=16;
+  var s=SHW[cur];
+  if(playing&&visible&&!document.hidden){t+=dt}
+  if(s.tr){var r=st.firstChild;if(r&&r.__prog)pi.style.width=(r.__prog()*100).toFixed(1)+"%"}
+  else{pi.style.width=Math.min(100,t/s.d*100).toFixed(1)+"%";
+   if(!s.pl&&!rm)st.querySelectorAll("[data-at]:not(.on)").forEach(function(e){if(+e.dataset.at<=t)act(e)});
+   if(playing&&t>=s.d)go(cur+1)}
+  raf=requestAnimationFrame(tick)}
+ function setPlay(v){playing=v;setPP();var s=SHW[cur],r=st.firstChild;
+  if(s.tr&&r&&r.__ctl){if(v)r.__ctl.play();else r.__ctl.pause()}
+  if(s.pl&&window.KDEMO){if(v)KDEMO.play();else KDEMO.pause()}}
+ pp.onclick=function(){hold=playing;setPlay(!playing);if(playing)hold=false};
+ root.querySelector(".pv").onclick=function(){go(cur-1)};
+ root.querySelector(".nx").onclick=function(){go(cur+1)};
+ root.querySelectorAll(".shc").forEach(function(b){b.onclick=function(){go(+b.dataset.i)}});
+ try{new IntersectionObserver(function(es){visible=es[0].isIntersecting},{threshold:.15}).observe(root)}catch(e){}
+ setPP();render(0);last=performance.now();raf=requestAnimationFrame(tick)}
 function landHtml(){
  var F=[["📖","55 step-by-step lessons","From Hangul and pronunciation to sentence structure, time, numbers and conjugation."],["🗂️","7,340 flashcards","Vocabulary by level and topic, with a teacher voice that says every word."],["💬","70 conversation topics","Real EPS-TOPIK workplace and daily-life dialogues to listen to and repeat."],["👀","960 exam questions","Reading and Listening practice with audio, answers and explanations."],["📝","100 timed mock tests","CBT and UBT practice exams that get harder, with a full report after each one."],["🙋","Interview and skill test","Build your self-introduction, then practise the skill test and interview."]];
  var PL=[["Basic","Free","Get started",["Lesson 1: Hangul","Starter flashcards","Conversation topics 1–15"],""],["Pro","","Exam practice",PLANS.Pro.pts,"Pro"],["Max","","No limits",PLANS.Max.pts,"Max"]];
@@ -1835,12 +1901,11 @@ function showLogin(msg){
  document.documentElement.classList.add("acc-locked");
  var L=$("accL");if(!L){L=document.createElement("div");L.id="accL";document.body.appendChild(L)}
  var logo=document.querySelector(".logoimg"),src=logo?logo.src:"";
- L.innerHTML="<div class='alw'><div class='alc'><div class='alt'>"+(src?"<img class='aclg' alt='Learn Korean with AQI' src='"+src+"'>":"")+"<div><h1 class='alh'>Learn Korean <span>step by step.</span></h1><p class='aley'><span class='ale'></span>KOREAN · EPS-TOPIK · EVERYDAY SPEAKING</p></div></div><p class='alp'>Sign in to continue your lessons, flashcards, conversations and <strong>EPS-TOPIK exam practice</strong>.</p></div><div class='alTr' id='aTr'></div><div id='aDemoBox'></div>"+
+ L.innerHTML="<div class='alw'><div class='alc'><div class='alt'>"+(src?"<img class='aclg' alt='Learn Korean with AQI' src='"+src+"'>":"")+"<div><h1 class='alh'>Learn Korean <span>step by step.</span></h1><p class='aley'><span class='ale'></span>KOREAN · EPS-TOPIK · EVERYDAY SPEAKING</p></div></div><p class='alp'>Sign in to continue your lessons, flashcards, conversations and <strong>EPS-TOPIK exam practice</strong>.</p></div><div id='aDemoBox'></div>"+
  "<form class='acl' id='accF' autocomplete='on'><div class='alx li'><h2>Sign In</h2><p class='acs'>Welcome back! Continue your learning journey</p><button class='agg' id='aGg' type='button'><svg viewBox='0 0 48 48' width='22' height='22' aria-hidden='true'><path fill='#EA4335' d='M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z'/><path fill='#4285F4' d='M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z'/><path fill='#FBBC05' d='M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z'/><path fill='#34A853' d='M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z'/></svg><span>Sign in with Google</span><span aria-hidden='true'>→</span></button><div class='asep'><span>or continue with email</span></div><input id='aEm' type='email' autocomplete='username' placeholder='Email address' aria-label='Email address' required><input id='aPw' type='password' autocomplete='current-password' placeholder='Password' aria-label='Password' required><div class='arow'><label class='acr'><input id='aRm' type='checkbox' checked> Keep me signed in</label><button class='alk2' id='aFp' type='button'>Forgot password?</button></div><p class='ace' id='aEr' role='alert'>"+esc(msg||"")+"</p><button class='alg agb' id='aGo' type='submit'>Sign In <span aria-hidden='true'>→</span></button><p class='acs asu'>Don't have an account? <button class='alk2' id='aReg' type='button'>Sign Up</button></p></div><div class='alx rg'><h2>Create Account</h2><p class='acs'>Free · Basic access: Lesson 1, Beginner flashcards &amp; conversation</p><label>Name<input id='rN' type='text' autocomplete='name' maxlength='60' placeholder='Your name'></label><label>Email<input id='rE' type='email' autocomplete='email' placeholder='you@example.com'></label><label>Password<input id='rP' type='password' autocomplete='new-password' placeholder='Create a strong password'></label><ul class='pwr' id='rPr'></ul><label>Confirm password<input id='rC' type='password' autocomplete='new-password' placeholder='Type it again'></label><p class='ace' id='rEr' role='alert'></p><button class='alg' id='rGo' type='button'>Create account <span aria-hidden='true'>↗</span></button><div class='alr'></div><button class='alg2 alg3' id='rBk' type='button'>← Back to sign in</button><p class='acs'><span class='alk'></span> Your account is saved in this browser. Use the same device and browser to sign in again.</p></div></form></div>";
 
- trailerMount($("aTr"));
- if(!L.querySelector(".alL")){var lw=document.createElement("div");lw.className="alL";lw.id="aLand";lw.innerHTML=landHtml();L.appendChild(lw);landWire(L,lw)}
- L.hidden=false;loginFx(L);if(!$("kthL")){var tb=window.KTHEME&&KTHEME.make("kthL");if(tb)tb.id="kthL"}var dm=$("aDemoBox");if(dm&&window.KDEMO)KDEMO.mount(dm);
+  if(!L.querySelector(".alL")){var lw=document.createElement("div");lw.className="alL";lw.id="aLand";lw.innerHTML=landHtml();L.appendChild(lw);landWire(L,lw)}
+ L.hidden=false;loginFx(L);if(!$("kthL")){var tb=window.KTHEME&&KTHEME.make("kthL");if(tb)tb.id="kthL"}var dm=$("aDemoBox");if(dm){if(window.KDEMO)showMount(dm);else if(window.KDEMO)KDEMO.mount(dm)}
  eyeify($("accF"));pwList($("rP"),$("rPr"));
  $("accF").onsubmit=function(e){e.preventDefault();if(!$("accF").classList.contains("reg"))doLogin()};
  var rb=$("aReg");if(rb)rb.onclick=function(){$("accF").classList.add("reg");var x=$("rN");if(x)x.focus()};
@@ -1938,6 +2003,38 @@ function rmKey(){return "krm_"+String(CU&&CU.email||"").toLowerCase()}
 function rmGet(){var o={};try{o=JSON.parse(gl(rmKey())||"{}")}catch(e){}if(!o||typeof o!=="object")o={};o.on=!!o.on;o.h=(+o.h>=0&&+o.h<=23&&o.h!=="")?+o.h:19;o.at=+o.at||0;return o}
 function rmSet(o){o.at=Date.now();o.off=new Date().getTimezoneOffset();sl(rmKey(),JSON.stringify(o));try{window.__psync&&window.__psync()}catch(e){}}
 function hrLabel(h){return (h%12||12)+":00 "+(h<12?"AM":"PM")}
+var SHT;
+function shUrl(t){return location.origin+location.pathname+"?view="+t}
+function shHtml(){return "<h3 class='hms'>Parent or teacher view</h3><div class='kpg'><div class='kpc kpw rmc' id='shC' aria-live='polite'></div></div>"}
+function shWire(){var c=$("shC");if(!c)return;
+ function draw(){
+  if(!remote()){c.innerHTML="<span class='kps'>Sharing works on the full website, once you are signed in there.</span>";return}
+  if(SHT===undefined){c.innerHTML="<span class='kps'>Loading…</span>";return}
+  if(!SHT){c.innerHTML="<p class='shp'>Let a parent or teacher follow your progress with a private, <strong>read-only</strong> link. They see your lessons done, study streak, weekly minutes and mock-test scores. They never see your email, and they cannot change anything.</p><button type='button' class='shb2' id='shNew'>Create a read-only link</button><span class='kps' id='shEr' role='alert'></span>";
+   c.querySelector("#shNew").onclick=function(){op("new",this)};return}
+  c.innerHTML="<p class='shp'>Anyone with this link can <strong>view</strong> your progress. Send it only to people you trust.</p><div class='shr'><input id='shU' class='shu' readonly value='"+esc(shUrl(SHT))+"' aria-label='Read-only progress link'><button type='button' class='shb2' id='shCp'>Copy link</button></div><div class='shr'><button type='button' class='shb3' id='shRe'>Make a new link</button><button type='button' class='shb3' id='shSt'>Stop sharing</button></div><span class='kps' id='shEr' role='alert'></span>";
+  c.querySelector("#shCp").onclick=function(){var u=c.querySelector("#shU"),b=this;function ok(){b.textContent="Copied ✓";setTimeout(function(){b.textContent="Copy link"},1800)}u.select();try{if(navigator.clipboard)navigator.clipboard.writeText(u.value).then(ok,function(){document.execCommand("copy");ok()});else{document.execCommand("copy");ok()}}catch(e){}};
+  c.querySelector("#shRe").onclick=function(){if(confirm("The old link will stop working. Make a new one?"))op("new",this)};
+  c.querySelector("#shSt").onclick=function(){if(confirm("Stop sharing? The link will stop working."))op("stop",this)}}
+ function op(o,b){b.disabled=true;rcall("pshare",{t:curTok(),op:o}).then(function(r){b.disabled=false;if(!r||!r.ok){if(r&&r.auth){return}var e=c.querySelector("#shEr");if(e)e.textContent=(r&&r.err)||"Could not change sharing.";return}SHT=r.token||"";draw()}).catch(function(){b.disabled=false;var e=c.querySelector("#shEr");if(e)e.textContent="Could not reach the server. Please try again."})}
+ draw();
+ if(remote()&&SHT===undefined)rcall("pshare",{t:curTok(),op:"get"}).then(function(r){if(r&&r.ok){SHT=r.token||"";draw()}else{SHT="";draw()}}).catch(function(){SHT="";draw()})}
+function showShared(tok){
+ document.documentElement.classList.add("acc-locked");
+ var m=document.createElement("meta");m.name="robots";m.content="noindex,nofollow";document.head.appendChild(m);
+ var L=$("accL");if(!L){L=document.createElement("div");L.id="accL";document.body.appendChild(L)}
+ var home=location.origin+location.pathname;
+ L.innerHTML="<div class='pvw' role='main'><p class='pvk'>Learn Korean with AQI · Progress view (read only)</p><h1 class='pvh' id='pvH'>Loading…</h1><div id='pvB' aria-live='polite'></div><p class='pvf'>This page is read-only and shows a summary only. The student can stop sharing at any time. <a href='"+esc(home)+"'>Learn Korean with AQI</a></p></div>";L.hidden=false;
+ function fd(s){if(!s)return "—";var d=new Date(s+"T12:00:00");return isNaN(d)?s:d.toLocaleDateString(undefined,{month:"short",day:"numeric"})}
+ function fm(n){return n>=60?Math.floor(n/60)+" h "+(n%60)+" min":n+" min"}
+ if(!remote()){$("pvH").textContent="Not available";$("pvB").innerHTML="<p>This link only works on the full website.</p>";return}
+ rcall("pview",{k:tok}).then(function(r){
+  if(!r||!r.ok){$("pvH").textContent="Link not available";$("pvB").innerHTML="<p>"+esc((r&&r.err)||"This link is not valid or sharing was stopped.")+"</p>";return}
+  var tot=(window.L&&L.length)||55,pc=Math.min(100,Math.round(r.done/tot*100)),mx=Math.max(30,r.week.reduce(function(m,x){return Math.max(m,x.m)},0));
+  $("pvH").textContent=r.name+"’s progress";
+  var days=r.week.map(function(x){var d=new Date(x.d+"T12:00:00"),lb=isNaN(d)?"":d.toLocaleDateString(undefined,{weekday:"short"});return "<div class='pvd'><div class='pvc'><i style='height:"+Math.round(x.m/mx*100)+"%' class='"+(x.m>=1?"on":"")+"'></i></div><b>"+x.m+"</b><span>"+lb+"</span></div>"}).join("");
+  var mk=r.mocks.length?"<table class='pvt'><caption>Latest mock tests</caption><thead><tr><th scope='col'>Test</th><th scope='col'>Date</th><th scope='col'>Score</th></tr></thead><tbody>"+r.mocks.map(function(x){var mx2=x.t==="CBT"?200:100,dt=x.d?new Date(x.d):null;return "<tr><td>"+esc(x.t)+" #"+x.n+"</td><td>"+(dt&&!isNaN(dt)?dt.toLocaleDateString(undefined,{month:"short",day:"numeric"}):"—")+"</td><td>"+x.sc+" / "+mx2+" ("+Math.round(x.sc/mx2*100)+"%)</td></tr>"}).join("")+"</tbody></table>":"<p class='pvn'>No mock tests taken yet.</p>";
+  $("pvB").innerHTML="<div class='pvg'><div class='pvx'><span>Lessons done</span><strong>"+r.done+" <small>of "+tot+"</small></strong><div class='pvp' role='img' aria-label='"+pc+" percent of lessons done'><i style='width:"+pc+"%'></i></div></div><div class='pvx'><span>Study streak</span><strong>"+r.streak+" <small>day"+(r.streak===1?"":"s")+"</small></strong></div><div class='pvx'><span>Last 30 days</span><strong>"+fm(r.min30)+"</strong></div><div class='pvx'><span>Last studied</span><strong>"+fd(r.last)+"</strong>"+(r.goal?"<small>Goal: "+r.goal+" min a day</small>":"")+"</div></div><h2 class='pvs'>Minutes studied, last 7 days</h2><div class='pvw7' role='group' aria-label='Minutes studied each of the last 7 days'>"+days+"</div><h2 class='pvs'>Mock tests</h2>"+mk+(r.updated?"<p class='pvn'>Updated "+esc(new Date(r.updated).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))+"</p>":"")}).catch(function(){$("pvH").textContent="Could not load";$("pvB").innerHTML="<p>Please check your internet connection and try again.</p>"})}
 function rmHtml(){var r=rmGet(),opts="";for(var i=5;i<=23;i++)opts+="<option value='"+i+"'"+(i===r.h?" selected":"")+">"+hrLabel(i)+"</option>";
  var mail=remote()?"If you have not studied by then, we email <strong>"+esc(CU.email)+"</strong>. ":"Email reminders work on the full website. ";
  var today=(kpGet().d[dk()]||0)>=60,late=r.on&&!today&&new Date().getHours()>=r.h;
@@ -1974,18 +2071,18 @@ function renderHome(){
  var locked=mods.filter(function(t){return !tabOK(t)});
  var h="<div class='hmw'><div class='hmt'><div><p class='hmd'>"+esc(ds)+"</p><h2 class='hmh'>"+greet+", "+esc(first)+" 👋</h2><p class='hmp'>Your plan <span class='hmb'>"+esc(plan)+"</span> · "+(CU.super?"No limits: every module unlocked":(mods.length-locked.length)+" of "+mods.length+" modules unlocked")+"</p></div>"+
   "<div class='hma'><button type='button' class='hbtn p' id='hmGo'>Continue: "+esc(tabName(last))+" <span aria-hidden='true'>↗</span></button></div></div>"+
-  kpHtml()+rmHtml()+bdHtml()+"<h3 class='hms'>Your access</h3><div class='hmk'>"+stats.map(function(x){return "<div class='hmq'><span class='hqi'>"+x[0]+"</span><strong>"+esc(x[1])+"</strong><span>"+esc(x[2])+"</span></div>"}).join("")+"</div>"+
+  kpHtml()+rmHtml()+shHtml()+bdHtml()+"<h3 class='hms'>Your access</h3><div class='hmk'>"+stats.map(function(x){return "<div class='hmq'><span class='hqi'>"+x[0]+"</span><strong>"+esc(x[1])+"</strong><span>"+esc(x[2])+"</span></div>"}).join("")+"</div>"+
   "<h3 class='hms'>Your modules</h3><div class='hmg'>"+mods.map(function(t){var e=DESC[t]||["•",tabName(t),""],ok=tabOK(t);return "<button type='button' class='hmc"+(ok?"":" off")+"' data-hm='"+t+"'><span class='hci'>"+e[0]+"</span><span class='hcb'><strong>"+esc(e[1])+"</strong><span>"+esc(e[2])+"</span></span><span class='hcs'>"+(ok?"Open ↗":"🔒 Locked")+"</span></button>"}).join("")+"</div>";
  if(locked.length)h+="<div class='hmu'><div><h3>Want more?</h3><p>"+(CU.role==="Basic"?"Upgrade to Pro for all 55 lessons, exam practice and mock tests, or Max for everything.":"Ask the administrator to unlock the remaining modules for your account.")+" Locked: "+esc(locked.map(function(t){return (DESC[t]||[0,tabName(t)])[1]}).join(", "))+".</p></div>"+(CU.super||CU.role==="Max"?"":"<button type='button' class='hbtn p' id='hmUp'>⬆ Upgrade plan</button>")+"</div>";
  h+="</div>";S.innerHTML=h;
- rmWire();var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;o.gt=Date.now();sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){goTab(last)};var kl=$("kpLes");if(kl)kl.onclick=function(){goTab("l");setTimeout(function(){openLesson(lpNext())},50)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
+ rmWire();shWire();var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;o.gt=Date.now();sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){goTab(last)};var kl=$("kpLes");if(kl)kl.onclick=function(){goTab("l");setTimeout(function(){openLesson(lpNext())},50)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
  S.querySelectorAll("[data-hm]").forEach(function(b){b.onclick=function(){goTab(b.dataset.hm)}})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("nav button[data-t]");if(!b||!CU)return;var t=b.dataset.t;
  if(t==="l"){var ls=$("l");if(ls&&!ls.querySelector(".pg"))lessonList(true)}
  if(t==="h"){setTimeout(renderHome,0)}else if(t!=="users"&&!b.classList.contains("tlock")&&tabOK(t))sl(LAST,t)},false);
 
 // ---------- upgrade plan
-var CONTACT="jayrtabunan24@gmail.com",RANK={Basic:0,Pro:1,Max:2},USED="kacc_used";
+var CONTACT="learnkoreanwithaqi@gmail.com",RANK={Basic:0,Pro:1,Max:2},USED="kacc_used";
 var PLANS={Pro:{tag:"Exam practice",pts:["All 55 lessons","Flashcards, all levels except EPS-TOPIK Tools","Conversation topics 1–50","EPS-TOPIK Book 1 & 2 summaries","960 Reading & Listening: items 1–480","CBT & UBT mock tests 1–30 + results"]},
  Max:{tag:"No limits",pts:["Everything in Pro, with no limits","All 960 questions and all 100 mock tests","EPS-TOPIK conversations and Tools flashcards","Self Introduction Builder","Skill Test"]}};
 function b64u(buf){return b64(buf).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
@@ -2422,8 +2519,9 @@ function bindUsers(S){
  $("xIb").onclick=function(){if(!isSup())return flash("Only a super admin can import users.");try{var o=JSON.parse($("xIm").value);if(!o||!Array.isArray(o.users)||!o.roles)throw 0;if(!o.users.some(function(u){return u.super&&u.active}))return flash("Import refused: it has no active super admin.");DB=o;save();if(remote())pushUsers(DB.users.map(function(x){return {u:x}}),true);if(CU&&!DB.users.some(function(u){return u.email===CU.email})){logout();return}CU=DB.users.filter(function(u){return u.email===CU.email})[0];setPolicy();navLock();filterCards();marks();acct();flash("Users imported.")}catch(e){flash("That JSON could not be read.")}};
 }
 // ---------- start
-var u0=resume();
-if(u0){enter(u0)}else{showLogin()}
+var vtok=(location.search.match(/[?&]view=([A-Za-z0-9]{16,40})/)||[])[1];
+var u0=vtok?null:resume();
+if(vtok){showShared(vtok)}else if(u0){enter(u0)}else{showLogin()}
 /* ---------- sync progress across devices ---------- */
 (function(){
 var busy=0,dirty=0,tm=0,lastSent="",SK="ksync_ok";
@@ -2502,6 +2600,29 @@ function addRemote(){var RP=document.getElementById("mr");if(!RP||!window.__msAl
  var ex=ms.filter(function(x){return !loc[x.d]}).sort(function(a,b){return b.d-a.d});var old=RP.querySelector(".msr");if(old)old.remove();if(!ex.length)return;
  var d=document.createElement("div");d.className="msr";d.innerHTML="<h4 class='mh'>From your other devices</h4><p class='mu'>Scores saved from other devices. Answer reviews stay on the device where the test was taken.</p>"+ex.map(function(x){var M=x.t==="CBT"?200:100,dt="";try{dt=new Date(x.d).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}catch(e){}return "<div class='rr msrr'><span class='rn'>"+("0"+x.n).slice(-2)+"</span><span class='rb'><b>"+x.t+" Mock Test "+("0"+x.n).slice(-2)+" · Version "+esc(x.v||"A")+"</b><small>"+dt+"</small></span><span class='rt'>"+x.sc+"<small>/"+M+"</small></span></div>"}).join("");RP.appendChild(d)}
 }catch(e){}})();
+
+/* ---- install as app (package version only) ---- */
+(function(){
+ var K="kinst_d",dp=null,box=null;
+ function standalone(){try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}}
+ function phone(){try{return matchMedia("(pointer:coarse)").matches||innerWidth<=820}catch(e){return innerWidth<=820}}
+ function ios(){var u=navigator.userAgent||"";return /iPad|iPhone|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+ function snoozed(){try{var t=+localStorage.getItem(K)||0;return Date.now()-t<14*864e5}catch(e){return false}}
+ function snooze(){try{localStorage.setItem(K,String(Date.now()))}catch(e){}}
+ function close(){if(box){box.remove();box=null}}
+ function show(kind){
+  if(box||standalone()||snoozed())return;
+  box=document.createElement("div");box.className="kinst";box.setAttribute("role","region");box.setAttribute("aria-label","Install the app");
+  box.innerHTML="<img src='icon-192.png' alt='' width='44' height='44'><div class='kit'><b>Install Learn Korean</b><span>"+(kind==="ios"?"Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Opens like an app and works offline.":"Opens like an app, starts offline and keeps your lessons.")+"</span></div>"+(kind==="ios"?"":"<button type='button' class='kiy'>Install</button>")+"<button type='button' class='kin' aria-label='Not now'>✕</button>";
+  document.body.appendChild(box);
+  var y=box.querySelector(".kiy");if(y)y.onclick=function(){if(!dp)return close();dp.prompt();dp.userChoice.then(function(r){dp=null;close();if(r&&r.outcome!=="accepted")snooze()}).catch(close)};
+  box.querySelector(".kin").onclick=function(){snooze();close()}}
+ if(!document.querySelector("link[rel=manifest]"))return;
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(phone())setTimeout(function(){show("std")},4000)});
+ addEventListener("appinstalled",function(){dp=null;close();snooze()});
+ if(ios()&&!standalone()&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS/.test(navigator.userAgent))setTimeout(function(){show("ios")},6000);
+ window.kInstall=function(){if(dp)show("std")};
+})();
 </script>
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){})})}</script></body>
 </html>
