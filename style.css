@@ -983,11 +983,11 @@ html[data-theme=dark] .lfx .lg{color:#7dd3fc}
 .rmt{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}.rmt input{width:20px;height:20px}
 .rmh{display:flex;align-items:center;gap:8px}.rmh select{min-height:40px}
 .rmb{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:rgba(245,179,1,.14);border:1px solid rgba(245,179,1,.5)}
-.bdn{font-size:13px;font-weight:600;opacity:.75;margin-left:8px}
+.bdn{font-size:13px;font-weight:600;opacity:1;margin-left:8px}
 .bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 6px}
 .bd2{display:flex;flex-direction:column;gap:3px;padding:14px;border:1px solid var(--bd);border-radius:12px;opacity:.55;filter:grayscale(1)}
 .bd2.ok{opacity:1;filter:none;border-color:#f5b301;background:rgba(245,179,1,.1)}
-.bd2 .bdi{font-size:26px}.bd2 strong{font-size:14px}.bd2 .bds{font-size:12px;opacity:.8;line-height:1.35}
+.bd2 .bdi{font-size:26px}.bd2 strong{font-size:14px}.bd2 .bds{font-size:12.5px;opacity:1;line-height:1.35}
 .bdt{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:14px;background:#0f2740;color:#fff;border:1px solid #f5b301;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:cardIn .4s both}
 .bdt>span{font-size:30px}.bdt.out{opacity:0;transition:opacity .5s}
 
@@ -1147,3 +1147,8 @@ html[data-theme=light] .kapp{background:#e8f3fc;color:#0b2e52;border-color:#2f7b
 #kupd button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#09213a;color:#fff;font:700 14.5px 'DM Sans',sans-serif;cursor:pointer}
 .kof [hidden],.kinst [hidden]{display:none!important}
 .alMo{display:block;margin-top:4px;font-size:.78em;font-weight:500;opacity:.9}.kterm{margin:8px 0}.kterm .hbtn{flex:1;min-height:44px}
+
+#kconn{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:2800;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#ffd9d6;color:#4a0d08;border:2px solid #b3261e;border-radius:14px;font:600 14.5px/1.4 'DM Sans',sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#kconn button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#b3261e;color:#fff;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+
+.code-muted{color:#9db5cc!important}
