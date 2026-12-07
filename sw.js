@@ -1,4 +1,4 @@
-var V="lk-1796608164";
+var V="lk-1796617665";
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(["./","offline.html","icon-192.png"]).catch(function(){})}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V&&x.indexOf("kn-")!==0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET"||r.headers.has("range"))return;var u=new URL(r.url);if(u.origin!==location.origin||/(config\.js|version\.json)$/.test(u.pathname))return;
