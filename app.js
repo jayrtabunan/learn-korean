@@ -1631,11 +1631,11 @@ function rcall(a,d){var o={a:a};for(var k in (d||{}))if(d[k]!==undefined)o[k]=d[
 // ---------- "can't connect" notice
 var connEl=null;
 function connOk(){if(connEl){connEl.remove();connEl=null}}
-function connBad(){if(connEl||!document.body)return;connEl=document.createElement("div");connEl.id="kconn";connEl.setAttribute("role","alert");
+function connBad(){if(connEl||!document.body)return;if(navigator.onLine===false)return;connEl=document.createElement("div");connEl.id="kconn";connEl.setAttribute("role","alert");
  connEl.innerHTML='<span>Can\u2019t connect to the server. Sign-in, plans and progress sync are unavailable. Check your internet. If it keeps happening, the site owner should check the Google Sheet link and that the script is deployed for \u201cAnyone\u201d.</span><button type="button">Try again</button>';
  document.body.appendChild(connEl);connEl.querySelector("button").onclick=function(){connPing(true)}}
 function connPing(){if(!remote())return;fetch(API,{method:"GET",redirect:"follow"}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)connOk();else connBad()},function(){connBad()})}
-if(remote()){setTimeout(connPing,1500);window.addEventListener("online",connPing)}
+if(remote()){setTimeout(connPing,1500);window.addEventListener("online",connPing);window.addEventListener("offline",connOk)}
 if(!remote()&&/\.github\.io$/.test(location.hostname)){setTimeout(connBad,1500)}
 function curTok(){var t=gs("kacc_s")||gl("kacc_s");try{return JSON.parse(t).t||""}catch(e){return ""}}
 function $(i){return document.getElementById(i)}
