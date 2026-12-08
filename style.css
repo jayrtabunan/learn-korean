@@ -1326,3 +1326,8 @@ html body .kbar button.kbtour{display:block;width:100%;min-height:44px;margin-to
 @container kb (min-width:560px) and (max-width:900px){.kbar .kbmg.open>.kbm.kbmob{grid-template-columns:1fr 1fr}.kbar .kbmh{grid-column:1/-1}}
 @container kb (max-width:560px){.kbar .kbmt{display:none}html body .kbar button.kbmb{padding:0 10px}.kbar .kbck{min-width:0;padding:0 2px}.kbar .kbt2{font-size:12px}.kbar .kbd2{font-size:10px!important}.kbar .kbl span{font-size:16px}.kbar .kbl img{width:34px;height:34px}.kbar .kbw{gap:6px;padding:0 8px 0 10px;height:58px}.kbar .kbr{gap:4px}html body .kbar button.kbac{padding:0 4px 0 2px}.kbar .kbp1{display:none!important}}
 @media(max-width:700px){.kbar{padding:0 8px;top:8px;margin-top:8px}.kbar .kba .kbp{width:min(360px,calc(100vw - 16px));min-width:0;max-width:none;box-sizing:border-box}}
+
+.kbar .kbver{display:grid;gap:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:#aeb9c5}
+.kbar .kbvb{display:flex;gap:8px;flex-wrap:wrap}
+html body .kbar button.kbup{min-height:44px;padding:8px 14px;border:1px solid rgba(255,255,255,.25)!important;border-radius:10px;background:transparent!important;color:#e6edf3!important;font-size:14px;cursor:pointer;width:auto;height:auto}
+.kbar .kbvm{min-height:18px;line-height:1.4}
