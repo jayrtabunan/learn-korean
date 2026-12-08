@@ -2179,8 +2179,50 @@ function caWire(r){var d=new Date(),y=d.getFullYear(),m=d.getMonth(),sel=null;
   r.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){sel=b.dataset.d;draw()}})}
  function detail(x,k){if(!k)return "<span class='mu'>Select a day to see what you studied. A dot means you did the daily challenge.</span>";if(!x)return "<b>"+k+"</b><br><span class='mu'>No study recorded.</span>";var a=["<b>"+k+"</b>"];if(x.min)a.push("Studied "+x.min+" min");if(x.dc)a.push("Daily challenge "+x.dc.s+" / "+x.dc.n);(x.ex||[]).forEach(function(e){a.push(e.t+" mock test "+("0"+e.n).slice(-2)+": "+pc(e.p))});return a.join("<br>")}
  draw()}
-function p4Html(){return "<h3 class='hms'>Study tools</h3><div class='fmh'>"+[["gram","📘 Grammar library"],["pron","🎤 Pronunciation practice"],["cal","📅 Study calendar"]].map(function(t){return "<button type='button' class='fmhb' data-tl='"+t[0]+"'><span style='font-size:15px;color:var(--tx);font-weight:600'>"+t[1]+"</span></button>"}).join("")+"</div>"}
-function p4Wire(S){S.querySelectorAll("[data-tl]").forEach(function(b){b.onclick=function(){tlOpen(b.dataset.tl)}})}
+function p4Html(){return "<h3 class='hms'>Study tools</h3><div class='fmh'>"+[["gram","📘 Grammar library"],["pron","🎤 Pronunciation practice"],["cal","📅 Study calendar"],["tour","🧭 Take a tour"]].map(function(t){return "<button type='button' class='fmhb' data-tl='"+t[0]+"'><span style='font-size:15px;color:var(--tx);font-weight:600'>"+t[1]+"</span></button>"}).join("")+"</div>"}
+function p4Wire(S){S.querySelectorAll("[data-tl]").forEach(function(b){b.onclick=function(){if(b.dataset.tl==="tour")trStart(true);else tlOpen(b.dataset.tl)}})}
+// ---------- Guided tour for new users
+function trKey(){return "ktour_"+String(CU&&CU.email||"").toLowerCase()}
+function trDesk(){return window.matchMedia("(min-width:981px)").matches&&!!document.getElementById("kbar")}
+function trSteps(){var d=trDesk(),S=[];
+ S.push({t:"Welcome to Learn Korean! 👋",x:"This quick tour shows you where everything is, in about a minute. You can skip it at any time and replay it later from the account menu or the Home page."});
+ if(d){S.push({q:"#kbar .kbl",t:"Home",x:"Click the logo any time to return to your Home page. It shows your progress, your daily challenge and a button to continue where you stopped."});
+  S.push({q:'#kbar .kbg[data-ts="l"]',t:"Learn Korean",x:"Open "+L.length+" lessons with pictures, audio and exercises. Start from Lesson 1 and go step by step."});
+  S.push({q:'#kbar .kbg[data-ts="v,c"]',t:"Practice",x:"Flashcards help you memorise words. Mark each card Favorite, Difficult or Known, and rate how well you knew it so the app brings it back at the right time. Conversation lets you practise real sentences."});
+  S.push({q:'#kbar .kbg[data-ts^="s1"]',t:"EPS-TOPIK",x:"Textbook summaries for Book 1 and Book 2, plus Reading and Listening question banks for the exam."});
+  S.push({q:'#kbar .kbg[data-ts^="m,"]',t:"Examination",x:"Take timed CBT and UBT mock tests, then open Results to see your score, trend and every answer explained."});
+  S.push({q:'#kbar .kbg[data-ts^="sib"]',t:"My Tools",x:"Build your self-introduction, practise the skill test and find your Korean name."});
+  S.push({q:"#kbar .kbck",t:"Date and time",x:"Your clock is always here so you can keep track of your study time."});
+  S.push({q:"#kbAcc",t:"Account and settings",x:"Choose a male or female teacher voice, change speech speed, switch dark mode, turn snow on or off, install the app or sign out. You can also replay this tour here.",e:function(){var g=document.querySelector("#kbar .kba");return g}})}
+ else S.push({q:"#kMenu",t:"Menu",x:"Tap Menu to open every section: Learn Korean, Practice, EPS-TOPIK, Examination and My Tools. It also has your settings."});
+ S.push({q:"#hmGo",t:"Continue learning",x:"This button takes you straight back to where you stopped, so you never have to search for your place.",home:1});
+ S.push({q:"#h .dcc",t:"Daily challenge",x:"Ten words every day, about two minutes. Words you miss are saved for review and your challenge streak grows each day.",home:1});
+ S.push({q:"#h [data-tl]",up:1,t:"Study tools",x:"Use the Grammar library for quick explanations with examples, Pronunciation practice to say words out loud, and the Study calendar to see the days you studied.",home:1});
+ S.push({t:"You are ready! 🎉",x:"Start with Lesson 1, then do a few flashcards and the daily challenge each day. Small steps every day work best.",end:1});
+ return S}
+function trStart(force){if(!CU||document.getElementById("ktr"))return;var S=trSteps(),k=0,prev=document.activeElement,o=document.createElement("div");o.id="ktr";o.className="ktr";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Website tour");
+ o.innerHTML="<div class='ktsp' aria-hidden='true'></div><div class='ktcd' tabindex='-1'><p class='ktnn' aria-live='polite'></p><h3 class='kttt'></h3><p class='ktxx'></p><div class='ktdd' aria-hidden='true'></div><div class='ktbb'><button type='button' class='ktkk' data-a='skip'>Skip tour</button><span class='ktgg'><button type='button' class='ktkk' data-a='back'>Back</button><button type='button' class='ktkk trp' data-a='next'>Next</button></span></div></div>";document.body.appendChild(o);
+ var sp=o.querySelector(".ktsp"),cd=o.querySelector(".ktcd");
+ function done(){try{sl(trKey(),"1")}catch(e){}window.removeEventListener("resize",pos);document.removeEventListener("keydown",kd,true);o.remove();try{prev&&prev.focus&&prev.focus()}catch(e){}}
+ function el(st){if(!st.q)return null;var e=document.querySelector(st.q);if(e&&st.up)e=e.parentNode;if(e&&st.e)e=st.e()||e;if(!e)return null;var r=e.getBoundingClientRect();return(r.width>0&&r.height>0)?e:null}
+ function pos(){var st=S[k],e=el(st);if(!e){sp.style.display="none";cd.style.left=Math.max(12,(innerWidth-cd.offsetWidth)/2)+"px";cd.style.top=Math.max(12,(innerHeight-cd.offsetHeight)/2)+"px";return}
+  var r=e.getBoundingClientRect(),p=6;sp.style.display="block";sp.style.left=(r.left-p)+"px";sp.style.top=(r.top-p)+"px";sp.style.width=(r.width+2*p)+"px";sp.style.height=(r.height+2*p)+"px";
+  var w=cd.offsetWidth,h=cd.offsetHeight,x=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12),y=r.bottom+p+14;if(y+h>innerHeight-12)y=Math.max(12,r.top-p-14-h);cd.style.left=x+"px";cd.style.top=y+"px"}
+ function show(dir){dir=dir||1;while(k>=0&&k<S.length){var st=S[k];if(st.home){var hh=document.getElementById("h");if(!hh||!hh.classList.contains("show")){goTab("h")}}if(!st.q||el(st))break;k+=dir}
+  if(k>=S.length){done();return}if(k<0)k=0;var st=S[k],e=el(st);
+  if(e){var r=e.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20){e.scrollIntoView({block:"center"})}}
+  o.querySelector(".ktnn").textContent="Step "+(k+1)+" of "+S.length;o.querySelector(".kttt").textContent=st.t;o.querySelector(".ktxx").textContent=st.x;
+  o.querySelector(".ktdd").innerHTML=S.map(function(_,i){return "<i"+(i===k?" class='on'":"")+"></i>"}).join("");
+  o.querySelector("[data-a=back]").style.visibility=k?"visible":"hidden";var nx=o.querySelector("[data-a=next]");nx.textContent=st.end?"Start learning":(k===S.length-1?"Done":"Next");o.querySelector("[data-a=skip]").style.visibility=st.end?"hidden":"visible";
+  setTimeout(function(){pos();try{nx.focus({preventScroll:true})}catch(x){}},st.home?380:60)}
+ function go(n){k+=n;if(k>=S.length){done();return}show(n<0?-1:1)}
+ o.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;if(a==="skip")done();else if(a==="back")go(-1);else{var end=S[k].end;if(end){done();goTab("l")}else go(1)}});
+ function kd(e){if(e.key==="Escape"){e.stopPropagation();done()}else if(e.key==="ArrowRight"){e.preventDefault();var en=S[k].end;if(en){done();goTab("l")}else go(1)}else if(e.key==="ArrowLeft"&&k){e.preventDefault();go(-1)}else if(e.key==="Tab"){var f=[].slice.call(o.querySelectorAll("button")).filter(function(b){return b.style.visibility!=="hidden"}),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}}
+ document.addEventListener("keydown",kd,true);window.addEventListener("resize",pos);
+ if(S[1]&&S[1].q&&!S[1].home&&trDesk())try{var hh0=document.getElementById("h");if(!hh0||!hh0.classList.contains("show"))goTab("h")}catch(e){}
+ show(1)}
+window.kTour=function(){try{trStart(true)}catch(e){}};
+function trAuto(){try{if(!CU||gl(trKey()))return;if(lpCount()>0){sl(trKey(),"1");return}setTimeout(function(){if(!gl(trKey())&&!document.getElementById("ktr")&&document.getElementById("h")&&document.getElementById("h").classList.contains("show"))trStart(false)},1400)}catch(e){}}
 function renderHome(){
  var S=$("h");if(!S||!CU)return;
  var first=String(CU.name||CU.email).trim().split(/\s+/)[0],d=new Date(),hr=d.getHours();
@@ -2197,7 +2239,7 @@ function renderHome(){
   "<h3 class='hms'>Your modules</h3><div class='hmg'>"+mods.map(function(t){var e=DESC[t]||["•",tabName(t),""],ok=tabOK(t);return "<button type='button' class='hmc"+(ok?"":" off")+"' data-hm='"+t+"'><span class='hci'>"+e[0]+"</span><span class='hcb'><strong>"+esc(e[1])+"</strong><span>"+esc(e[2])+"</span></span><span class='hcs'>"+(ok?"Open ↗":"🔒 Locked")+"</span></button>"}).join("")+"</div>";
  if(locked.length)h+="<div class='hmu'><div><h3>Want more?</h3><p>"+(CU.role==="Basic"?"Upgrade to Pro for all 55 lessons, exam practice and mock tests, or Max for everything.":"Ask the administrator to unlock the remaining modules for your account.")+" Locked: "+esc(locked.map(function(t){return (DESC[t]||[0,tabName(t)])[1]}).join(", "))+".</p></div>"+(CU.super||CU.role==="Max"?"":"<button type='button' class='hbtn p' id='hmUp'>⬆ Upgrade plan</button>")+"</div>";
  h+="</div>";S.innerHTML=h;
- rmWire();shWire();try{p1Wire(S);dcWire(S);p4Wire(S);vsWatch()}catch(e){}var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;o.gt=Date.now();sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){if(lpCont){goTab("l");setTimeout(function(){openLesson(lpNext())},60)}else goTab(last)};var kl=$("kpLes");if(kl)kl.onclick=function(){goTab("l");setTimeout(function(){openLesson(lpNext())},50)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
+ rmWire();shWire();try{p1Wire(S);dcWire(S);p4Wire(S);vsWatch();trAuto()}catch(e){}var kg=$("kpGoal");if(kg)kg.onchange=function(){var o=kpGet();o.g=+kg.value||10;o.gt=Date.now();sl(kpKey(),JSON.stringify(o));renderHome()};var g=$("hmGo");if(g)g.onclick=function(){if(lpCont){goTab("l");setTimeout(function(){openLesson(lpNext())},60)}else goTab(last)};var kl=$("kpLes");if(kl)kl.onclick=function(){goTab("l");setTimeout(function(){openLesson(lpNext())},50)};var hu=$("hmUp");if(hu)hu.onclick=function(){upgradeModal()};
  S.querySelectorAll("[data-hm]").forEach(function(b){b.onclick=function(){goTab(b.dataset.hm)}})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("nav button[data-t]");if(!b||!CU)return;var t=b.dataset.t;
  if(t==="l"){var ls=$("l");if(ls&&!ls.querySelector(".pg"))lessonList(true)}
@@ -2853,3 +2895,38 @@ function addRemote(){var RP=document.getElementById("mr");if(!RP||!window.__msAl
  if(iosSafari()&&!standalone())setTimeout(function(){when("ios",60)},6000);
  window.kInstall=function(){window.kOff()};
 })();
+
+// ---------- Phase 1 header: floating dark bar with dropdown groups (desktop)
+(function(){var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})},goTab=function(t){var b=document.querySelector('nav button[data-t="'+t+'"]');if(b)b.click()};var BG=[["Learn Korean",["l"]],["Practice",["v","c"]],["EPS-TOPIK",["s1","s2","q","n"]],["Examination",["m","u","mr"]],["My Tools",["sib","sk","kn"]]],bar=null,open=null;
+function nb(t){return document.querySelector('nav button[data-t="'+t+'"]')}
+function vis(t){var b=nb(t);return b&&!b.hidden&&b.style.display!=="none"&&getComputedStyle(b).display!=="none"?b:null}
+function lbl(b){var c=b.cloneNode(true);c.querySelectorAll("svg").forEach(function(x){x.remove()});return c.textContent.trim().replace(/^🔒\s*/,"")}
+function ico(b){var v=b.querySelector("svg");return v?v.outerHTML:""}
+function closeAll(f){bar&&bar.querySelectorAll(".kbg.open").forEach(function(g){g.classList.remove("open");g.querySelector(".kbt").setAttribute("aria-expanded","false")});open=null}
+function cur(){var b=document.querySelector("nav button.on,nav button[aria-current=page]");return b?b.dataset.t:"h"}
+function mark(){if(!bar)return;var c=cur();bar.querySelectorAll(".kbg").forEach(function(g){g.classList.toggle("act",(g.dataset.ts||"").split(",").indexOf(c)>-1)});bar.querySelectorAll(".kbi").forEach(function(i){i.classList.toggle("on",i.dataset.t===c)})}
+function build(){var a=$("accA"),tp=document.querySelector(".tpick"),hd=document.querySelector("header.top");if(bar||!a||!hd||!nb("h"))return;
+ var img=hd.querySelector(".logoimg");bar=document.createElement("div");bar.id="kbar";bar.className="kbar";
+ var h="<div class='kbw'><a class='kbl' href='#' data-t='h' aria-label='Home'>"+(img?"<img src='"+esc(img.getAttribute("src"))+"' alt='' width='38' height='38'>":"")+"<span>Home</span></a><div class='kbn' role='navigation' aria-label='Main'>"+
+ BG.map(function(g,k){return "<div class='kbg"+(g[1].length>1?" kdd":"")+"' data-ts='"+g[1].join(",")+"'>"+(g[1].length>1?"<button type='button' class='kbt' aria-haspopup='true' aria-expanded='false'>"+g[0]+"<svg viewBox='0 0 24 24' width='12' height='12' aria-hidden='true'><path d='m6 9 6 6 6-6' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg></button><div class='kbm' role='menu'></div>":"<button type='button' class='kbt kbs' data-t='"+g[1][0]+"'>"+g[0]+"</button>")+"</div>"}).join("")+
+ "</div><div class='kbr'><div class='kbck' aria-label='Current date and time' role='timer'><b class='kbt2'></b><i class='kbd2'></i></div><div class='kbg kba'><button type='button' class='kbt kbac' aria-haspopup='true' aria-expanded='false' id='kbAcc'></button><div class='kbm kbp' id='kbPanel'></div></div><button type='button' class='kbp1' data-go='m'>Mock test</button><button type='button' class='kbp2' data-go='l'>Start learning</button></div></div>";
+ bar.innerHTML=h;hd.parentNode.insertBefore(bar,hd);
+ var P=$("kbPanel");if(tp)P.appendChild(tp);P.appendChild(a);var tb=document.createElement("button");tb.type="button";tb.className="kbtour";tb.textContent="🧭 Take a tour";tb.onclick=function(){closeAll();if(window.kTour)window.kTour()};P.appendChild(tb);
+ function acc(){var an=a.querySelector(".an"),ar=a.querySelector(".ar");var nm=an?an.textContent.trim():"",ch=nm?Array.from(nm)[0].toUpperCase():"•";$("kbAcc").title=nm;$("kbAcc").innerHTML="<span class='kav'>"+esc(ch)+"</span><span class='kpl'>"+(ar?esc(ar.textContent):"")+"</span><svg viewBox='0 0 24 24' width='12' height='12' aria-hidden='true'><path d='m6 9 6 6 6-6' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>";$("kbAcc").setAttribute("aria-label","Account and settings")}
+ function clk(){var d=new Date(),t=a.querySelector(".kt"),dd=a.querySelector(".kd");bar.querySelector(".kbt2").textContent=t&&t.textContent.trim()?t.textContent.trim():d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",second:"2-digit"});bar.querySelector(".kbd2").textContent=dd&&dd.textContent.trim()?dd.textContent.trim():d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+ clk();setInterval(clk,1000);
+ acc();new MutationObserver(acc).observe(a,{childList:true,subtree:true,characterData:true});
+ bar.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;if(t.classList.contains("kbl")){e.preventDefault();goTab("h");closeAll();return}
+  if(t.dataset.go){closeAll();goTab(t.dataset.go);return}
+  if(t.classList.contains("kbs")){closeAll();goTab(t.dataset.t);return}
+  if(t.classList.contains("kbi")){closeAll();var b=nb(t.dataset.t);if(b)b.click();return}
+  if(t.classList.contains("kbt")){var g=t.parentNode,was=g.classList.contains("open");closeAll();if(!was){if(g.classList.contains("kdd"))fill(g);g.classList.add("open");t.setAttribute("aria-expanded","true");open=g}}});
+ function fill(g){var m=g.querySelector(".kbm");m.innerHTML=g.dataset.ts.split(",").map(function(t){var b=vis(t);if(!b)return "";return "<button type='button' class='kbi"+(b.classList.contains("tlock")?" lk":"")+"' role='menuitem' data-t='"+t+"'>"+ico(b)+"<span>"+esc(lbl(b))+"</span>"+(b.classList.contains("tlock")?"<i aria-hidden='true'>🔒</i>":"")+"</button>"}).join("");mark()}
+ BG.forEach(function(){});
+ document.addEventListener("click",function(e){if(open&&!bar.contains(e.target))closeAll()});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&open){var t=open.querySelector(".kbt");closeAll();try{t.focus()}catch(x){}}});
+ bar.addEventListener("keydown",function(e){if(!open)return;var it=[].slice.call(open.querySelectorAll(".kbm button,.kbm select,.kbm a"));var i=it.indexOf(document.activeElement);if(e.key==="ArrowDown"&&open.classList.contains("kdd")){e.preventDefault();it[Math.min(it.length-1,i+1)].focus()}else if(e.key==="ArrowUp"&&open.classList.contains("kdd")){e.preventDefault();if(i>0)it[i-1].focus();else open.querySelector(".kbt").focus()}});
+ bar.addEventListener("focusin",function(e){if(open&&!open.contains(e.target))closeAll()});
+ var nav=document.querySelector("header.top+nav")||document.querySelector("nav");new MutationObserver(mark).observe(nav,{attributes:true,subtree:true,attributeFilter:["class","aria-current"]});mark();
+ document.documentElement.classList.add("kbon")}
+var iv=setInterval(function(){try{build()}catch(e){console.error('kbar',e&&e.message);bar=bar||0;clearInterval(iv)}if(bar)clearInterval(iv)},400)})();
